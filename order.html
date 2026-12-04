@@ -22,7 +22,7 @@
   <p style="font-size:13px;line-height:1.8">대표 김동현 · 이메일 <a href="mailto:kdh3486@naver.com">kdh3486@naver.com</a> · 카카오톡 상담 <a href="https://open.kakao.com/o/s6SgPQXi" target="_blank" rel="noopener">오픈채팅</a></p>
   <p>N Controller · ncontroller.kr</p>
 </div></footer>
-<script src="assets/shop.js?v=2b0a688f"></script>
+<script src="assets/shop.js?v=f4883d74"></script>
 <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" async></script>
 <script>
 (function () {
@@ -60,8 +60,14 @@
 
   function form(o) {
     order = o;
-    var cars = (o.vehicles || []).map(function (v) {
-      return '<option' + (v === o.vehicle ? ' selected' : '') + '>' + S.esc(v) + '</option>';
+    // ★12-04 차종 = 이름 + 작은 글자 출시 시기 · 아반떼 N (PE) 면 변속기(DCT · 수동)
+    var since = o.vehicle_since || {}, vs = o.vehicles || [], cur = vs.indexOf(o.vehicle) >= 0 ? o.vehicle : vs[0];
+    var cars = vs.map(function (v) {
+      return '<label class="check"><input type="radio" name="vehicle" value="' + S.esc(v) + '"' + (v === cur ? ' checked' : '') + '><span>' + S.esc(v) +
+        (since[v] ? '<span class="sub3">' + S.esc(since[v]) + '</span>' : '') + '</span></label>';
+    }).join('');
+    var trs = (o.trans_list || ['DCT', '수동']).map(function (t) {
+      return '<label class="check"><input type="radio" name="trans" value="' + S.esc(t) + '"' + (t === (o.trans || 'DCT') ? ' checked' : '') + '><span>' + S.esc(t) + '</span></label>';
     }).join('');
     app.innerHTML =
       '<h1>주문서' + (o.test ? '<span class="test">시험</span>' : '') + '</h1>' +
@@ -75,7 +81,8 @@
       '<div class="box"><h2>주문자 정보</h2>' +
       '<label>이름<input type="text" id="name" autocomplete="name" placeholder="홍길동"></label>' +
       '<label>연락처<input type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="010-0000-0000"></label>' +
-      '<label>차종<select id="vehicle">' + cars + '</select></label></div>' +
+      '</div><div class="box"><h2>차종</h2>' + cars +
+      '<div id="transBox"><h2 style="margin-top:14px">변속기</h2>' + trs + '</div></div>' +
       // ★11-25 수령 방법 — 택배 배송 · 방문 수령 · 방문 설치(설치비 현장 결제). 배송지는 택배일 때만
       '<div class="box"><h2>수령 방법</h2>' +
       '<label class="check"><input type="radio" name="ship" value="택배" checked><span>택배 배송</span></label>' +
@@ -95,7 +102,7 @@
       (o.price_kind === 'v1 이벤트' ? '<br>이벤트 가격은 닉네임 하나당 한 대까지 적용됩니다.' : '') + '</p></div>' +
       '<label class="check"><input type="checkbox" id="agree"><span>주문 내용을 확인했으며 개인정보 수집에 동의합니다 (필수)</span></label>' +
       '<details><summary>수집 항목과 보관 기간 보기</summary>' +
-      '<p>이름 · 연락처 · 주소 · 입금자명 · 차종을 주문 처리 · 배송 · A/S 안내에만 씁니다. ' +
+      '<p>이름 · 연락처 · 주소 · 입금자명 · 차종 · 변속기를 주문 처리 · 배송 · A/S 안내에만 씁니다. ' +
       '거래 기록은 관련 법에서 정한 기간 동안 보관한 뒤 지웁니다.</p></details>' +
       '<p class="msg" id="msg"></p>' +
       '<button type="button" class="go" id="go">주문하기</button>' +
@@ -109,11 +116,15 @@
       } }).open();
     };
     [].forEach.call(document.querySelectorAll('input[name=ship]'), function (r) { r.onchange = shipView; });
+    [].forEach.call(document.querySelectorAll('input[name=vehicle]'), function (r) { r.onchange = transView; });
+    transView();
     shipView();
     document.getElementById('go').onclick = submit;
   }
 
   function ship() { var r = document.querySelector('input[name=ship]:checked'); return r ? r.value : '택배'; }
+  function pick(n) { var r = document.querySelector('input[name=' + n + ']:checked'); return r ? r.value : ''; }
+  function transView() { var vs = order.vehicles || []; document.getElementById('transBox').hidden = pick('vehicle') !== vs[0]; }
   function shipView() {
     var post = ship() === '택배';
     document.getElementById('shipBox').hidden = !post;
@@ -127,7 +138,7 @@
     ['name', 'phone', 'addr'].forEach(function (id) { document.getElementById(id).classList.remove('bad'); });
     msg.textContent = '';
     var body = { action: 'shop_order_submit', k: k, name: val('name'), phone: val('phone'), zip: val('zip'), addr: val('addr'),
-                 addr2: val('addr2'), req: val('req'), payer: val('payer'), vehicle: val('vehicle'),
+                 addr2: val('addr2'), req: val('req'), payer: val('payer'), vehicle: pick('vehicle'), trans: pick('trans') || 'DCT',
                  agree: document.getElementById('agree').checked, ship: ship() };
     if (body.ship !== '택배') { body.zip = body.addr = body.addr2 = body.req = ''; }
     if (!body.name) return bad('name', '이름을 적어 주세요.');
