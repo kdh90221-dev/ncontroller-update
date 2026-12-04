@@ -60,7 +60,7 @@
 
   function form(o) {
     order = o;
-    // ★12-04 차종 = 이름 + 작은 글자 출시 시기 · 아반떼 N (PE) 면 변속기(DCT · 수동)
+    // ★12-04 차종 = 이름 + 작은 글자 출시 시기 · 아반떼 N 두 가지는 변속기(DCT · 수동)
     var since = o.vehicle_since || {}, vs = o.vehicles || [], cur = vs.indexOf(o.vehicle) >= 0 ? o.vehicle : vs[0];
     var cars = vs.map(function (v) {
       return '<label class="check"><input type="radio" name="vehicle" value="' + S.esc(v) + '"' + (v === cur ? ' checked' : '') + '><span>' + S.esc(v) +
@@ -124,7 +124,7 @@
 
   function ship() { var r = document.querySelector('input[name=ship]:checked'); return r ? r.value : '택배'; }
   function pick(n) { var r = document.querySelector('input[name=' + n + ']:checked'); return r ? r.value : ''; }
-  function transView() { var vs = order.vehicles || []; document.getElementById('transBox').hidden = pick('vehicle') !== vs[0]; }
+  function transView() { var vs = order.vehicles || [], v = pick('vehicle'); document.getElementById('transBox').hidden = !(v === vs[0] || v === vs[1]); }   // ★아반떼 N · 아반떼 N (PE)
   function shipView() {
     var post = ship() === '택배';
     document.getElementById('shipBox').hidden = !post;
