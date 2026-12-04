@@ -108,7 +108,7 @@
   function orderHead(o) {
     return '<div class="box sum"><div class="k">주문번호 ' + esc(o.order_no) + (o.test ? '<span class="test">시험</span>' : '') + '</div>' +
       kindTag(o) + '<div class="p">' + product(o) + '</div>' +
-      '<div class="row"><span>차종</span><span>' + esc(o.vehicle || '-') + '</span></div>' +
+      '<div class="row"><span>차종</span><span>' + esc(o.vehicle || '-') + (o.trans === '수동' ? ' · 수동' : '') + '</span></div>' +
       '<div class="row"><span>금액</span><span>' + won(o.amount) + '</span></div>' +
       (o.ship_method && o.ship_method !== '택배' ? '<div class="row"><span>수령</span><span>' + esc(o.ship_method) +
         (o.ship_method === '방문 설치' ? ' · 설치비 50,000원 현장 결제' : '') + '</span></div>' : '') +
