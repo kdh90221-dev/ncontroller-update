@@ -174,9 +174,10 @@
 
   function card() {
     var d = document.createElement('div'); d.className = 'nc-lockcard';
-    d.innerHTML = '<h3>구매자 전용</h3><p>다운로드 · 설치 방법 · 설명서는 구매하신 분만 볼 수 있습니다. 구매자 단톡방에서 받은 코드를 넣어 주세요.</p>' +
+    d.innerHTML = '<h3>구매자 전용</h3><p></p>' +
       '<form><input autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="구매자 코드" aria-label="구매자 코드">' +
       '<button class="btn primary" type="submit">확인</button></form><div class="err" role="alert"></div>';
+    d.querySelector('p').textContent = document.body.getAttribute('data-lock-msg') || '다운로드 · 설치 방법 · 설명서는 구매하신 분만 볼 수 있습니다. 구매자 단톡방에서 받은 코드를 넣어 주세요.';   /* ★12-13 테마 쪽은 쪽 글을 따로 */
     var f = d.querySelector('form'), inp = d.querySelector('input'), err = d.querySelector('.err');
     f.addEventListener('submit', function (e) {
       e.preventDefault();
