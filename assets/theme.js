@@ -58,11 +58,20 @@
     });
   }
 
+  // ── PC 만 편집 (12-13 사용자 「모바일은 너무 작아 다 겹침 · 앱이나 웹앱 쓰면 됨」) — 마우스 있는 넓은 화면만 ──
+  var PC = !!(window.matchMedia && matchMedia('(pointer: fine)').matches) && window.innerWidth >= 1000;
+  if (!PC) {
+    ['tab-edit', 'btn-new'].forEach(function (id) { $(id).hidden = true; });
+    var tabs = document.querySelector('.th-tabs'); if (tabs) tabs.hidden = true;
+    /* ★휴대폰도 올리기는 됨(12-13 사용자) — 파일만 · 검사 · 미리보기는 화면 밖 편집기로 */
+    $('pane-edit').classList.add('ed-off'); $('pane-edit').hidden = false;
+  }
   // ── 탭 ──
   function tab(edit) {
+    if (edit && !PC) edit = false;
     $('tab-share').setAttribute('aria-selected', String(!edit));
     $('tab-edit').setAttribute('aria-selected', String(!!edit));
-    $('pane-share').hidden = !!edit; $('pane-edit').hidden = !edit;
+    $('pane-share').hidden = !!edit; $('pane-edit').hidden = PC ? !edit : false;
     if (edit) { history.replaceState(null, '', '#edit'); edStart(); size(); }
     else history.replaceState(null, '', location.pathname + location.search);
   }
@@ -115,7 +124,7 @@
       var bt = el('div', 'tc-btns');
       var dl = el('a', 'btn small primary', '내려받기'); dl.href = 'themes/' + t.id + '.nctheme'; dl.download = safeName(t.name) + '.nctheme';
       var op = el('button', 'btn small', '편집기로 열기'); op.type = 'button'; op.onclick = function () { openInEditor(t); };
-      bt.appendChild(dl); bt.appendChild(op); b.appendChild(bt);
+      bt.appendChild(dl); if (PC) bt.appendChild(op); b.appendChild(bt);
       c.appendChild(b); g.appendChild(c);
     });
   }
@@ -129,7 +138,7 @@
     } catch (e) { msg('불러오지 못했습니다', '잠시 뒤 다시 시도해 주세요.'); }
   }
   $('btn-new').onclick = function () { tab(true); };
-  $('btn-up').onclick = function () { tab(true); openUpload(); };
+  $('btn-up').onclick = function () { if (PC) tab(true); openUpload(); };
 
   // ── 테마 편집 ──
   var edP = null, hz = false, port = !!ls.get('port', false);
@@ -264,7 +273,7 @@
   }
   function upState(t, bad) { var s = $('up-st'); s.textContent = t || ''; s.className = 'up-st' + (bad ? ' bad' : ''); }
   function openUpload() {
-    upSrc = null; $('up-fname').textContent = '지금 편집한 테마'; upState('');
+    upSrc = null; $('up-fname').textContent = PC ? '지금 편집한 테마' : '테마 파일을 골라 주세요'; upState('');
     $('up-err').hidden = true; $('up-form').hidden = false; $('up-done').hidden = true;
     var bc = buyerCode(); $('up-code').value = bc; $('up-code').parentNode.hidden = !!bc;
     $('up-nick').value = ls.get('nick', ''); $('up-agree').checked = false; $('up-send').disabled = false;
@@ -275,7 +284,7 @@
   $('up-pick').onclick = function () {
     pickFile(async function (u8, name) {
       if (u8.length > MAX) { upState('10MB 초과', true); return; }
-      upState('검사 중');
+      upState('검사 중'); upErr('');
       $('up-fname').textContent = name + '.nctheme · ' + Math.max(1, Math.round(u8.length / 1024)) + 'KB';
       var ok = await loadBytes(u8, name);
       if (ok) { upSrc = { u8: u8, name: name }; upState('검사 통과'); } else { upSrc = null; upState('고칠 곳 있음', true); }
@@ -293,11 +302,13 @@
     if (!code) { upErr('구매자 코드를 넣어 주세요.'); return; }
     if (nick.length < 2 || nick.length > 12 || !/^[0-9A-Za-z가-힣 _.\-]+$/.test(nick)) { upErr('닉네임은 한글 · 영문 · 숫자 2~12자로 넣어 주세요.'); return; }
     if (desc.length > 40) { upErr('한 줄 설명은 40자까지입니다.'); return; }
+    if (!PC && !upSrc) { upErr('테마 파일을 골라 주세요.'); return; }
     if (!$('up-agree').checked) { upErr('공개 동의에 체크해 주세요.'); return; }
     var btn = $('up-send'); btn.disabled = true; btn.textContent = '올리는 중';
     try {
       var ed = await edStart(); if (!ed) throw new Error('편집기를 열지 못했습니다.');
       var u8;
+      if (!PC && !upSrc) throw new Error('테마 파일을 골라 주세요.');
       if (upSrc) u8 = upSrc.u8;
       else { var x = await ed.export(); if (!x || x.error) throw new Error((x && x.error) || '테마를 만들지 못했습니다.'); u8 = x.bytes; }
       if (u8.length > MAX) throw new Error('테마 파일은 10MB 까지입니다.');
