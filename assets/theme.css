@@ -54,8 +54,8 @@
 .th-dlg { width: min(520px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--card); border: 1px solid var(--line2); border-radius: 18px; padding: 22px 22px 18px; }
 .th-dlg h2 { font-size: 20px; margin: 0 0 16px; }
 .th-dlg label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--sub); margin-bottom: 12px; }
-.th-dlg input[type=text], .th-dlg input[type=password] { background: var(--bg2); color: var(--text); border: 1px solid var(--line2); border-radius: 10px; font: inherit; font-size: 15px; padding: 9px 12px; }
-.th-dlg .f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.th-dlg input[type=text], .th-dlg input[type=password] { min-width: 0; width: 100%; box-sizing: border-box; background: var(--bg2); color: var(--text); border: 1px solid var(--line2); border-radius: 10px; font: inherit; font-size: 15px; padding: 9px 12px; }
+.th-dlg .f2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .th-dlg label.chk { flex-direction: row; align-items: flex-start; gap: 8px; color: var(--sub); line-height: 1.5; }
 .th-dlg label.chk input { margin-top: 4px; }
 .up-file { display: flex; align-items: center; gap: 10px; background: var(--bg2); border: 1px solid var(--line2); border-radius: 10px; padding: 7px 8px 7px 12px; color: var(--text); font-size: 15px; }
@@ -72,3 +72,5 @@
   .th-dlg .f2 { grid-template-columns: 1fr; }
   .th-sp { display: none; }
 }
+@media (max-width: 600px) { .seg button { white-space: nowrap; padding-left: 12px; padding-right: 12px; font-size: 14px; } }
+.ed-off { position: absolute !important; left: -12000px; top: 0; width: 1200px; pointer-events: none; }
