@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090b">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>테마 · N Controller</title>
+<meta name="description" content="N Controller 계기판 테마 — 다른 고객이 만든 테마를 받거나, 브라우저에서 바로 만들어 나눕니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ncontroller.kr/theme.html">
+<meta property="og:title" content="계기판 테마 · N Controller">
+<meta property="og:description" content="스마트폰 · 태블릿 계기판과 N HORIZON 테마를 받고, 만들고, 나눕니다.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=99b293b2">
+<link rel="stylesheet" href="assets/theme.css?v=35694e33">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mark" aria-hidden="true"></span>N CONTROLLER</a>
+  <nav class="nav">
+    <a href="index.html#products">제품</a>
+    <a href="v2e.html">V2E</a>
+    <a href="v2x.html">V2X · N HORIZON</a>
+    <a href="theme.html" aria-current="page">테마</a>
+    <a href="price.html">가격 · 구매</a>
+    <a href="index.html#download">다운로드</a>
+    <a href="index.html#install">설치 방법</a>
+    <a href="index.html#manual">설명서</a>
+    <a href="index.html#notes">업데이트 내역</a>
+    <a href="index.html#contact">문의</a>
+  </nav>
+</div></header>
+
+<main class="th">
+<div class="wrap th-wrap">
+  <h1 class="th-title">테마</h1>
+  <div class="th-tabs" role="tablist">
+    <button type="button" role="tab" id="tab-share" aria-selected="true">테마 나눔</button>
+    <button type="button" role="tab" id="tab-edit" aria-selected="false">테마 편집</button>
+  </div>
+
+  <!-- 테마 나눔 -->
+  <section id="pane-share">
+    <div class="th-bar">
+      <div class="seg" id="sort">
+        <button type="button" data-v="rec" aria-pressed="true">추천</button>
+        <button type="button" data-v="new" aria-pressed="false">최신</button>
+      </div>
+      <div class="seg box" id="kind">
+        <button type="button" data-v="all" aria-pressed="true">전체</button>
+        <button type="button" data-v="phone" aria-pressed="false">스마트폰 · 태블릿</button>
+        <button type="button" data-v="horizon" aria-pressed="false">N HORIZON</button>
+      </div>
+      <div class="th-sp"></div>
+      <button type="button" class="btn" id="btn-new">새로 만들기</button>
+      <button type="button" class="btn primary" id="btn-up">테마 올리기</button>
+    </div>
+    <div class="th-grid" id="grid"></div>
+    <p class="th-empty" id="empty" hidden>아직 올라온 테마가 없습니다.</p>
+    <p class="th-foot">받은 파일은 앱 › 더보기 › 화면 › 계기판 › 테마 › 「테마 파일 불러오기」에서 씁니다.</p>
+  </section>
+
+  <!-- 테마 편집 -->
+  <section id="pane-edit" hidden>
+    <div class="ed">
+      <div class="ed-tabs" role="tablist">
+        <button type="button" role="tab" id="ed-phone" aria-selected="true">스마트폰 · 태블릿</button>
+        <button type="button" role="tab" id="ed-hz" aria-selected="false">N HORIZON <small>1424 × 280</small></button>
+      </div>
+      <div class="ed-bar">
+        <div class="dd" id="dd-load">
+          <button type="button" class="btn small primary" id="btn-load">불러오기 ▾</button>
+          <div class="dd-menu" hidden>
+            <button type="button" data-v="file">테마 파일</button>
+            <button type="button" data-v="base">기본 테마</button>
+            <button type="button" data-v="blank">처음부터</button>
+          </div>
+        </div>
+        <button type="button" class="btn small" id="btn-export">내보내기</button>
+        <button type="button" class="btn small" id="btn-share">나눔에 올리기</button>
+        <span class="ed-div"></span>
+        <label class="ed-lab" for="sel-car">차종</label>
+        <select id="sel-car" class="sel"></select>
+        <span class="ed-ph">
+          <label class="ed-lab" for="sel-dev">기기</label>
+          <select id="sel-dev" class="sel"></select>
+          <div class="seg box" id="orient">
+            <button type="button" data-v="land" aria-pressed="true">가로</button>
+            <button type="button" data-v="port" aria-pressed="false">세로</button>
+          </div>
+        </span>
+      </div>
+      <div class="ed-stage" id="stage">
+        <iframe id="ed-frame" title="테마 편집" allow="fullscreen"></iframe>
+        <div class="ed-wait" id="ed-wait">불러오는 중</div>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+
+<!-- 테마 올리기 -->
+<div class="th-ov" id="up" hidden>
+  <div class="th-dlg" role="dialog" aria-labelledby="up-t">
+    <div id="up-form">
+      <h2 id="up-t">테마 올리기</h2>
+      <div class="f2">
+        <label>구매자 코드<input id="up-code" type="password" autocomplete="off" spellcheck="false" maxlength="40"></label>
+        <label>닉네임<input id="up-nick" type="text" autocomplete="nickname" maxlength="12"></label>
+      </div>
+      <label>테마 파일
+        <div class="up-file">
+          <span id="up-fname">지금 편집한 테마</span>
+          <span class="up-st" id="up-st"></span>
+          <button type="button" class="btn small" id="up-pick">파일 고르기</button>
+        </div>
+      </label>
+      <label>한 줄 설명<input id="up-desc" type="text" maxlength="40"></label>
+      <label class="chk"><input type="checkbox" id="up-agree"> 내가 만든 테마이고, 나눔에 공개하는 데 동의합니다. 닉네임도 함께 공개됩니다.</label>
+      <p class="up-err" id="up-err" hidden></p>
+      <div class="dlg-btns">
+        <button type="button" class="btn" id="up-cancel">취소</button>
+        <button type="button" class="btn primary" id="up-send">올리기</button>
+      </div>
+    </div>
+    <div id="up-done" hidden>
+      <h2>접수됐습니다</h2>
+      <p class="up-no" id="up-no"></p>
+      <p class="up-msg">확인한 뒤 나눔에 올라옵니다.</p>
+      <div class="dlg-btns"><button type="button" class="btn primary" id="up-ok">확인</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 검사 결과 · 알림 -->
+<div class="th-ov" id="msg" hidden>
+  <div class="th-dlg" role="dialog" aria-labelledby="msg-t">
+    <h2 id="msg-t"></h2>
+    <pre class="msg-body" id="msg-b"></pre>
+    <div class="dlg-btns">
+      <button type="button" class="btn" id="msg-copy" hidden>결과 복사</button>
+      <button type="button" class="btn" id="msg-no" hidden>취소</button>
+      <button type="button" class="btn primary" id="msg-ok">확인</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="pick" hidden>
+<footer><div class="wrap">
+  <p class="seller">대표 김동현 · 이메일 <a href="mailto:kdh3486@naver.com">kdh3486@naver.com</a> · 카카오톡 상담 <a href="https://open.kakao.com/o/s6SgPQXi" target="_blank" rel="noopener">오픈채팅</a></p>
+  <p>N Controller · ncontroller.kr</p>
+  <p>아반떼 N · 벨로스터 N · 코나 N · G70 · 스팅어는 현대자동차 · 기아의 상표입니다. N Controller는 현대자동차 · 기아와 관계없는 애프터마켓 제품입니다.</p>
+</div></footer>
+<script src="assets/theme.js?v=f0cf67cb"></script>
+</body>
+</html>
