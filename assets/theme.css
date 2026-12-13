@@ -74,3 +74,26 @@
 }
 @media (max-width: 600px) { .seg button { white-space: nowrap; padding-left: 12px; padding-right: 12px; font-size: 14px; } }
 .ed-off { position: absolute !important; left: -12000px; top: 0; width: 1200px; pointer-events: none; }
+
+/* ★부팅 화면 나눔 (2026-12-13) — 카드는 영상 길이 그대로 반복 재생 · 올리기는 웹앱 「영상 자르기」 와 같은 편집 */
+.bc-pv { position: relative; aspect-ratio: 1424 / 280; background: #000; overflow: hidden; }
+.bc-pv video, .bc-pv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.bc-len { position: absolute; right: 6px; bottom: 5px; font-size: 12px; color: #dfe4ea; background: rgba(0, 0, 0, .62); border-radius: 5px; padding: 0 6px; line-height: 1.6; }
+.bt-dlg { width: min(640px, 100%); }
+.bt-ed { margin: 0 0 12px; }
+.bt-lab { font-size: 13px; color: var(--sub); margin: 12px 0 6px; }
+.bt-row { display: flex; justify-content: space-between; }
+.bt-pos { color: var(--blue2); font-weight: 700; }
+.bt-cv { width: 100%; display: block; touch-action: none; border-radius: 10px; background: #000; cursor: move; }
+.bt-chips { display: flex; gap: 6px; }
+.bt-chips button { flex: 1; min-height: 38px; background: var(--bg2); color: var(--text); border: 1px solid var(--line2); border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.bt-chips button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #0b0d10; }
+.bt-chips button:disabled { color: var(--line2); cursor: default; }
+.bt-band { position: relative; height: 52px; border-radius: 9px; background: #14171c; overflow: hidden; touch-action: none; cursor: grab; }
+.bt-thumbs { position: absolute; inset: 0; display: flex; }
+.bt-thumbs canvas { flex: 1; width: 12.5%; height: 100%; object-fit: cover; }
+.bt-sh { position: absolute; top: 0; bottom: 0; background: rgba(0, 0, 0, .6); }
+.bt-sel { position: absolute; top: 0; bottom: 0; border: 2px solid var(--blue2); border-radius: 7px; background: rgba(161, 196, 235, .18); box-sizing: border-box; }
+.bt-nudge { display: flex; gap: 8px; margin-top: 8px; }
+.bt-nudge .btn { flex: 1; justify-content: center; }
+.bt-grid { grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); }
