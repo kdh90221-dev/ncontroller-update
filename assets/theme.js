@@ -146,7 +146,10 @@
     edP = (async function () {
       size();
       var f = $('ed-frame');
-      await new Promise(function (res) { f.onload = res; f.src = APP_URL + '?ed=1'; });
+      // ★정식 웹앱에 편집기 모드(edmode)가 아직 없으면 시험판으로 — 정식 웹앱을 고객판으로 내면 저절로 정식으로
+      var base = APP_URL;
+      if (base === 'app/') { try { var t = await (await fetch('app/', { cache: 'no-cache' })).text(); if (t.indexOf('nced_') < 0) base = 'app/test/'; } catch (e) { base = 'app/test/'; } }
+      await new Promise(function (res) { f.onload = res; f.src = base + '?ed=1'; });
       for (var i = 0; i < 200 && !W(); i++) await sleep(50);
       var ed = W(); if (!ed) throw new Error('editor');
       await ed.ready();
