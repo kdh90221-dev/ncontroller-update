@@ -5,10 +5,15 @@
  *   테마 편집  웹앱을 ?ed 로 연다(같은 주소 iframe · 저장 칸은 웹앱 쪽 edmode.js 가 따로 둠) — 바깥 툴바가 window.ED 를 부른다.
  *              차종 4개 이름표 = themes/labels/<차종>.json(빌더가 만듦 · 이름 · 단위 · 분류만).
  *   올리기     구매자 코드 + 닉네임 + 파일(편집기 core 검사 통과) + 한 줄 설명 → 서버 theme_upload → 접수번호 · 승인 대기.
+ *              쪽을 연 구매자 코드(lock.js 가 둔 nc_buyer_v1)가 있으면 그것을 쓰고 코드 칸을 숨긴다.
  *   ?t 를 붙이면 웹앱 시험판(app/test/)으로 편집한다.
  */
 (function () {
   'use strict';
+  /* ★12-13 구매자 코드 잠금 — 사이트가 잠겨 있으면 나눔 · 편집 칸이 lock.js 가 풀어야 생긴다. 생긴 뒤에 시작 */
+  if (document.getElementById('tab-share')) boot();
+  else document.addEventListener('nc-unlocked', function once() { if (!document.getElementById('tab-share')) return; document.removeEventListener('nc-unlocked', once); boot(); });
+  function boot() {
   var SERVER = 'https://script.google.com/macros/s/AKfycbwcvu1k3HLs8aGLRlp2007acu-CQCtjm4TMZFfDdHQf2p-n0ZCEO9hynKv1byQIhye7/exec';
   var Q = new URLSearchParams(location.search);
   var APP_URL = (Q.has('t') || /theme-test\.html$/.test(location.pathname)) ? 'app/test/' : 'app/';   // 시험 쪽은 웹앱 시험판으로 편집
@@ -249,10 +254,19 @@
 
   // ── 테마 올리기 ──
   var upSrc = null;          // null = 지금 편집한 테마 · {u8, name}
+  /** 이 쪽을 연 구매자 코드 — lock.js 저장 칸(같은 salt · 기간 안) */
+  function buyerCode() {
+    try {
+      var m = document.querySelector('meta[name="nc-lock"]'), o = JSON.parse(localStorage.getItem('nc_buyer_v1') || 'null');
+      if (m && o && o.c && o.s === m.getAttribute('content').split('.')[0] && o.t > Date.now()) return String(o.c);
+    } catch (e) {}
+    return '';
+  }
   function upState(t, bad) { var s = $('up-st'); s.textContent = t || ''; s.className = 'up-st' + (bad ? ' bad' : ''); }
   function openUpload() {
     upSrc = null; $('up-fname').textContent = '지금 편집한 테마'; upState('');
     $('up-err').hidden = true; $('up-form').hidden = false; $('up-done').hidden = true;
+    var bc = buyerCode(); $('up-code').value = bc; $('up-code').parentNode.hidden = !!bc;
     $('up-nick').value = ls.get('nick', ''); $('up-agree').checked = false; $('up-send').disabled = false;
     $('up').hidden = false;
   }
@@ -305,4 +319,5 @@
   // ── 시작 ──
   loadBoard();
   if (location.hash === '#edit') tab(true);
+  }
 })();
