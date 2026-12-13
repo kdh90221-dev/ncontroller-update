@@ -7,6 +7,9 @@
  *   올리기     구매자 코드 + 닉네임 + 파일(편집기 core 검사 통과) + 한 줄 설명 → 서버 theme_upload → 접수번호 · 승인 대기.
  *              쪽을 연 구매자 코드(lock.js 가 둔 nc_buyer_v1)가 있으면 그것을 쓰고 코드 칸을 숨긴다.
  *   ?t 를 붙이면 웹앱 시험판(app/test/)으로 편집한다.
+ *   ★부팅 화면 나눔(12-13)  boots/list.json(빌더 승인) → 카드(영상 길이 그대로 반복 재생) · 받기 = mp4.
+ *              올리기 = 영상 고르기 → 웹앱 「영상 자르기」 와 같은 편집(화면 영역 · 길이 4~8초 · 위치) →
+ *              1424 × 280 · 4~8초 mp4 면 원본 그대로, 아니면 브라우저에서 1424 × 280 mp4 로 만들어(WebCodecs + mp4-muxer) 서버 theme_upload(kind boot).
  */
 (function () {
   'use strict';
@@ -61,22 +64,26 @@
   // ── PC 만 편집 (12-13 사용자 「모바일은 너무 작아 다 겹침 · 앱이나 웹앱 쓰면 됨」) — 마우스 있는 넓은 화면만 ──
   var PC = !!(window.matchMedia && matchMedia('(pointer: fine)').matches) && window.innerWidth >= 1000;
   if (!PC) {
-    ['tab-edit', 'btn-new'].forEach(function (id) { $(id).hidden = true; });
-    var tabs = document.querySelector('.th-tabs'); if (tabs) tabs.hidden = true;
+    ['tab-edit', 'btn-new'].forEach(function (id) { $(id).hidden = true; });   // ★부팅 화면 탭이 있어 탭 줄은 남김
     /* ★휴대폰도 올리기는 됨(12-13 사용자) — 파일만 · 검사 · 미리보기는 화면 밖 편집기로 */
     $('pane-edit').classList.add('ed-off'); $('pane-edit').hidden = false;
   }
   // ── 탭 ──
-  function tab(edit) {
-    if (edit && !PC) edit = false;
-    $('tab-share').setAttribute('aria-selected', String(!edit));
-    $('tab-edit').setAttribute('aria-selected', String(!!edit));
-    $('pane-share').hidden = !!edit; $('pane-edit').hidden = PC ? !edit : false;
-    if (edit) { history.replaceState(null, '', '#edit'); edStart(); size(); }
+  function tab(w) {
+    w = w === true ? 'edit' : w === false ? 'share' : w;
+    if (w === 'edit' && !PC) w = 'share';
+    $('tab-share').setAttribute('aria-selected', String(w === 'share'));
+    $('tab-edit').setAttribute('aria-selected', String(w === 'edit'));
+    $('tab-boot').setAttribute('aria-selected', String(w === 'boot'));
+    $('pane-share').hidden = w !== 'share'; $('pane-edit').hidden = PC ? w !== 'edit' : false; $('pane-boot').hidden = w !== 'boot';
+    if (w === 'edit') { history.replaceState(null, '', '#edit'); edStart(); size(); }
+    else if (w === 'boot') { history.replaceState(null, '', '#boot'); bootBoard(); }
     else history.replaceState(null, '', location.pathname + location.search);
+    bootPlay();
   }
-  $('tab-share').onclick = function () { tab(false); };
-  $('tab-edit').onclick = function () { tab(true); };
+  $('tab-share').onclick = function () { tab('share'); };
+  $('tab-edit').onclick = function () { tab('edit'); };
+  $('tab-boot').onclick = function () { tab('boot'); };
 
   // ── 테마 나눔 ──
   var list = [], sort = 'rec', kind = 'all';
@@ -327,8 +334,312 @@
     finally { btn.disabled = false; btn.textContent = '올리기'; }
   };
 
+  // ━━━━━━━━━━━━━━━━ ★부팅 화면 나눔 (2026-12-13) ━━━━━━━━━━━━━━━━
+  var BW = 1424, BH = 280, B_MIN = 4000, B_MAX = 8000, B_FPS = 30, B_RATE = 3000000, B_MAXB = 9 * 1024 * 1024;
+  var bList = null, bObs = null;
+  var okBid = function (id) { return /^B-\d{4,6}$/.test(String(id || '')); };
+  async function bootBoard() {
+    if (bList) return;
+    bList = [];
+    try { var r = await fetch('boots/list.json', { cache: 'no-cache' }); var j = r.ok ? await r.json() : null; bList = j && Array.isArray(j.boots) ? j.boots.filter(function (t) { return t && okBid(t.id); }) : []; }
+    catch (e) { bList = []; }
+    bootDraw();
+  }
+  /** 보이는 카드만 재생 */
+  function bootPlay() {
+    var on = !$('pane-boot').hidden;
+    document.querySelectorAll('#bgrid video').forEach(function (v) { if (!on || !v._vis) { try { v.pause(); } catch (e) {} } else v.play().catch(function () {}); });
+  }
+  function bootDraw() {
+    var g = $('bgrid'); g.textContent = '';
+    var a = bList.slice().sort(function (x, y) {
+      if (!!x.rec !== !!y.rec) return x.rec ? -1 : 1;
+      return String(y.date || '').localeCompare(String(x.date || '')) || String(y.id).localeCompare(String(x.id));
+    });
+    $('bempty').hidden = a.length > 0;
+    if (bObs) bObs.disconnect();
+    bObs = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.target._vis = e.isIntersecting; });
+      bootPlay();
+    }, { threshold: 0.4 }) : null;
+    a.forEach(function (t) {
+      var c = el('article', 'tc');
+      var pv = el('div', 'bc-pv');
+      var v = el('video'); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'none';
+      v.poster = 'boots/' + t.id + '.jpg'; v.src = 'boots/' + t.id + '.mp4';
+      pv.appendChild(v);
+      var sec = Number(t.sec) || 0; if (sec) pv.appendChild(el('span', 'bc-len', (Math.round(sec * 10) / 10) + '초'));
+      c.appendChild(pv);
+      if (bObs) bObs.observe(v); else v._vis = true;
+      var b = el('div', 'tc-b');
+      if (t.rec) { var tg = el('div', 'tc-tags'); tg.appendChild(el('span', 'tc-tag rec', '추천')); b.appendChild(tg); }
+      b.appendChild(el('h3', 'tc-n', String(t.name || '')));
+      b.appendChild(el('p', 'tc-by', String(t.nick || '') + (t.date ? ' · ' + String(t.date).slice(5).replace('-', '.') : '')));
+      if (t.desc) b.appendChild(el('p', 'tc-d', String(t.desc)));
+      var bt = el('div', 'tc-btns');
+      var dl = el('a', 'btn small primary', '받기'); dl.href = 'boots/' + t.id + '.mp4'; dl.download = safeName(t.name).replace(/ /g, '_') + '.mp4';
+      bt.appendChild(dl); b.appendChild(bt);
+      c.appendChild(b); g.appendChild(c);
+    });
+    bootPlay();
+  }
+  document.addEventListener('visibilitychange', bootPlay);
+
+  // ── 부팅 화면 올리기 ──
+  var bv = null;            // { file, url, v(만들기용), lv(반복 재생), dur, w, h, crop, start, len }
+  function bErr(t) { var e = $('bup-err'); e.textContent = t || ''; e.hidden = !t; }
+  function bClose() { $('bup').hidden = true; bDrop(); }
+  function bDrop() {
+    if (!bv) return;
+    bv.dead = true;
+    [bv.v, bv.lv, bv.tv].forEach(function (x) { try { x.pause(); x.removeAttribute('src'); x.load(); } catch (e) {} });
+    try { URL.revokeObjectURL(bv.url); } catch (e) {}
+    bv = null;
+  }
+  function openBootUpload() {
+    bDrop();
+    $('bup-fname').textContent = '영상을 골라 주세요'; $('bup-ed').hidden = true; bErr('');
+    $('bup-form').hidden = false; $('bup-done').hidden = true;
+    var bc = buyerCode(); $('bup-code').value = bc; $('bup-code').parentNode.hidden = !!bc;
+    $('bup-nick').value = ls.get('nick', ''); $('bup-name').value = ''; $('bup-desc').value = '';
+    $('bup-agree').checked = false; $('bup-send').disabled = false; $('bup-send').textContent = '올리기';
+    $('bup').hidden = false;
+  }
+  $('btn-bup').onclick = openBootUpload;
+  $('bup-cancel').onclick = bClose;
+  $('bup-ok').onclick = bClose;
+  function vidOpen(url) {
+    var v = el('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = url;
+    return new Promise(function (res, rej) {
+      var to = setTimeout(function () { rej(new Error('open')); }, 15000);
+      v.onloadeddata = function () { clearTimeout(to); res(v); };
+      v.onerror = function () { clearTimeout(to); rej(new Error('open')); };
+    });
+  }
+  function vSeek(v, ms) {
+    return new Promise(function (res) {
+      var t = Math.max(0, Math.min(v.duration - 0.001, ms / 1000));
+      if (Math.abs(v.currentTime - t) < 0.0005 && v.readyState >= 2) { res(); return; }
+      var done = function () { v.removeEventListener('seeked', done); clearTimeout(to); res(); };
+      var to = setTimeout(done, 3000);
+      v.addEventListener('seeked', done); v.currentTime = t;
+    });
+  }
+  function drawCrop(g, v, cr) {
+    g.fillStyle = '#000'; g.fillRect(0, 0, BW, BH);
+    var vw = v.videoWidth, vh = v.videoHeight;
+    g.drawImage(v, cr.l * vw, cr.t * vh, (cr.r - cr.l) * vw, (cr.b - cr.t) * vh, 0, 0, BW, BH);
+  }
+  $('bup-pick').onclick = function () {
+    var p = $('pick'); p.value = ''; p.accept = 'video/*';
+    p.onchange = async function () {
+      p.accept = '';
+      var f = p.files && p.files[0]; if (!f) return;
+      bDrop(); bErr(''); $('bup-ed').hidden = true;
+      $('bup-fname').textContent = f.name;
+      var url = URL.createObjectURL(f), v = null;
+      try { v = await vidOpen(url); try { await v.play(); v.pause(); } catch (e) {} } catch (e) { v = null; }
+      if (!v || !v.videoWidth) { URL.revokeObjectURL(url); bErr('영상을 열 수 없습니다.'); return; }
+      var dur = Math.round(v.duration * 1000);
+      if (!(dur >= B_MIN)) { URL.revokeObjectURL(url); bErr('4초 이상 영상만 올릴 수 있어요.'); return; }
+      var w = v.videoWidth, h = v.videoHeight, ar = BW / BH, va = w / h;
+      var crop = va >= ar ? { l: (1 - ar / va) / 2, t: 0, r: (1 + ar / va) / 2, b: 1 } : { l: 0, t: (1 - va / ar) / 2, r: 1, b: (1 + va / ar) / 2 };
+      bv = { file: f, url: url, v: v, dur: dur, w: w, h: h, crop: crop, start: 0, len: Math.min(B_MAX, Math.floor(dur / 1000) * 1000) };
+      $('bup-fname').textContent = f.name + ' · ' + (dur / 1000).toFixed(1) + '초';
+      $('bup-ed').hidden = false;
+      bEditor();
+    };
+    p.click();
+  };
+  function bEditor() {
+    var my = bv, cv = $('bup-cv');
+    var lv = el('video'); lv.muted = true; lv.playsInline = true; lv.setAttribute('playsinline', ''); lv.preload = 'auto'; lv.src = my.url; my.lv = lv;
+    var live = false;
+    var toStart = function () { try { lv.currentTime = my.start / 1000; } catch (e) {} };
+    lv.addEventListener('loadeddata', function () { toStart(); lv.play().then(function () { live = true; }).catch(function () {}); });
+    lv.addEventListener('ended', function () { toStart(); lv.play().catch(function () {}); });
+    var fcv = document.createElement('canvas');
+    function paint() {
+      var wd = cv.clientWidth || 560, ht = Math.min(300, Math.round(wd * my.h / my.w)), dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(wd * dpr) || cv.height !== Math.round(ht * dpr)) { cv.style.height = ht + 'px'; cv.width = Math.round(wd * dpr); cv.height = Math.round(ht * dpr); }
+      var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, wd, ht);
+      var s = Math.min(wd / my.w, ht / my.h), iw = my.w * s, ih = my.h * s, ix = (wd - iw) / 2, iy = (ht - ih) / 2;
+      cv._img = { ix: ix, iy: iy, iw: iw, ih: ih };
+      if (live && lv.readyState >= 2) g.drawImage(lv, ix, iy, iw, ih); else if (fcv.width) g.drawImage(fcv, ix, iy, iw, ih);
+      var c = my.crop, bx = { l: ix + c.l * iw, t: iy + c.t * ih, r: ix + c.r * iw, b: iy + c.b * ih };
+      g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(ix, iy, iw, bx.t - iy); g.fillRect(ix, bx.b, iw, iy + ih - bx.b); g.fillRect(ix, bx.t, bx.l - ix, bx.b - bx.t); g.fillRect(bx.r, bx.t, ix + iw - bx.r, bx.b - bx.t);
+      g.strokeStyle = '#A1C4EB'; g.lineWidth = 2; g.strokeRect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t);
+      g.fillStyle = '#A1C4EB'; [bx.l, bx.r].forEach(function (x) { [bx.t, bx.b].forEach(function (y) { g.fillRect(x - 5, y - 5, 10, 10); }); });
+    }
+    function tick() {
+      if (bv !== my || my.dead || $('bup').hidden) { try { lv.pause(); } catch (e) {} return; }
+      if (live) {
+        var t = lv.currentTime * 1000;
+        if (t >= my.start + my.len || t < my.start - 400) toStart();
+        if (lv.paused) lv.play().catch(function () {});
+      }
+      paint();
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    // 화면 영역 — 끌어서 옮기기 · 모서리로 크기(비율 고정)
+    var mode = 0, lx = 0, ly = 0, ax = 0, ay = 0, ar = BW / BH;
+    var pos = function (e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.onpointerdown = function (e) {
+      var q = pos(e), x = q[0], y = q[1], m = cv._img; if (!m) return; var c = my.crop;
+      var bx = { l: m.ix + c.l * m.iw, t: m.iy + c.t * m.ih, r: m.ix + c.r * m.iw, b: m.iy + c.b * m.ih };
+      var cs = [[bx.l, bx.t], [bx.r, bx.t], [bx.l, bx.b], [bx.r, bx.b]], hit = cs.findIndex(function (p) { return Math.abs(x - p[0]) < 22 && Math.abs(y - p[1]) < 22; });
+      mode = hit >= 0 ? 2 : (x >= bx.l && x <= bx.r && y >= bx.t && y <= bx.b ? 1 : 0);
+      if (hit >= 0) { ax = cs[3 - hit][0]; ay = cs[3 - hit][1]; }
+      lx = x; ly = y; if (mode) cv.setPointerCapture(e.pointerId);
+    };
+    cv.onpointermove = function (e) {
+      if (!mode) return; var q = pos(e), x = q[0], y = q[1], m = cv._img, c = my.crop;
+      if (mode === 1) {
+        var dx = Math.max(-c.l, Math.min(1 - c.r, (x - lx) / m.iw)), dy = Math.max(-c.t, Math.min(1 - c.b, (y - ly) / m.ih));
+        c.l += dx; c.r += dx; c.t += dy; c.b += dy; lx = x; ly = y;
+      } else {
+        var w = Math.max(60, Math.abs(x - ax)), h = w / ar;
+        var maxW = x < ax ? ax - m.ix : m.ix + m.iw - ax, maxH = y < ay ? ay - m.iy : m.iy + m.ih - ay;
+        if (w > maxW) { w = maxW; h = w / ar; } if (h > maxH) { h = maxH; w = h * ar; }
+        var l = x < ax ? ax - w : ax, t = y < ay ? ay - h : ay;
+        my.crop = { l: (l - m.ix) / m.iw, t: (t - m.iy) / m.ih, r: (l + w - m.ix) / m.iw, b: (t + h - m.iy) / m.ih };
+      }
+    };
+    cv.onpointerup = cv.onpointercancel = function () { mode = 0; };
+    // 길이 4 ~ 8초 (영상보다 긴 것은 못 누름)
+    var chips = $('bup-len'); chips.textContent = '';
+    var clampStart = function (v) { return Math.max(0, Math.min(Math.max(0, my.dur - my.len), Math.round(v / 100) * 100)); };
+    for (var sec = 4; sec <= 8; sec++) (function (sec) {
+      var b = el('button', null, sec + '초'); b.type = 'button'; b.disabled = sec * 1000 > my.dur;
+      b.onclick = function () { my.len = sec * 1000; my.start = clampStart(my.start); paintChips(); refresh(); };
+      chips.appendChild(b);
+    })(sec);
+    function paintChips() { chips.querySelectorAll('button').forEach(function (b, i) { b.setAttribute('aria-pressed', String(my.len === (4 + i) * 1000)); }); }
+    // 위치 — 띠 끌기(0.1초) · ◀ ▶ 0.5초
+    var band = $('bup-band'), fmt = function (ms) { return (ms / 1000).toFixed(1); };
+    function drawBand() {
+      var W0 = band.clientWidth || 560, l = my.start / my.dur * W0, r = (my.start + my.len) / my.dur * W0;
+      $('bup-shl').style.left = '0'; $('bup-shl').style.width = l + 'px'; $('bup-shr').style.left = r + 'px'; $('bup-shr').style.right = '0';
+      $('bup-sel').style.left = l + 'px'; $('bup-sel').style.width = (r - l) + 'px';
+      $('bup-pos').textContent = fmt(my.start) + ' ~ ' + fmt(my.start + my.len) + '초';
+    }
+    var drag = false, bx0 = 0, s0 = 0;
+    band.onpointerdown = function (e) {
+      var r = band.getBoundingClientRect(), x = e.clientX - r.left, W0 = r.width;
+      var l = my.start / my.dur * W0, rr = (my.start + my.len) / my.dur * W0;
+      if (x < l - 20 || x > rr + 20) my.start = clampStart(x / W0 * my.dur - my.len / 2);
+      drag = true; bx0 = e.clientX; s0 = my.start; band.setPointerCapture(e.pointerId); drawBand();
+    };
+    band.onpointermove = function (e) { if (!drag) return; var W0 = band.clientWidth || 560; my.start = clampStart(s0 + (e.clientX - bx0) / W0 * my.dur); drawBand(); };
+    band.onpointerup = band.onpointercancel = function () { if (drag) { drag = false; refresh(); } };
+    $('bup-l').onclick = function () { var o = my.start; my.start = clampStart(my.start - 500); if (o !== my.start) refresh(); };
+    $('bup-r').onclick = function () { var o = my.start; my.start = clampStart(my.start + 500); if (o !== my.start) refresh(); };
+    async function refresh() {
+      drawBand(); toStart();
+      if (live) return;
+      await vSeek(my.v, my.start);                        // 재생이 안 되는 브라우저 — 구간 첫 장면
+      if (bv !== my) return;
+      fcv.width = my.w; fcv.height = my.h; fcv.getContext('2d').drawImage(my.v, 0, 0);
+    }
+    // 필름 띠 8장
+    var th = $('bup-thumbs'); th.textContent = '';
+    (async function () {
+      var tv; try { tv = await vidOpen(my.url); } catch (e) { return; }
+      my.tv = tv;
+      for (var i = 0; i < 8; i++) {
+        if (bv !== my) return;
+        await vSeek(tv, my.dur * i / 8 + my.dur / 16);
+        var c = document.createElement('canvas'); c.width = 160; c.height = Math.max(1, Math.round(160 * my.h / my.w));
+        c.getContext('2d').drawImage(tv, 0, 0, c.width, c.height); th.appendChild(c);
+      }
+    })();
+    paintChips(); setTimeout(refresh, 30);
+  }
+  /** 원본 그대로 올려도 되는가 — 1424 × 280 mp4 · 처음부터 끝까지 · 영역 그대로 */
+  function bootAsIs(my) {
+    var c = my.crop, full = c.l < 0.002 && c.t < 0.002 && c.r > 0.998 && c.b > 0.998;
+    var mp4 = /\.mp4$/i.test(my.file.name) || my.file.type === 'video/mp4';
+    return mp4 && my.w === BW && my.h === BH && full && my.start === 0 && my.dur - my.len <= 150 && my.dur <= B_MAX + 150 && my.file.size <= B_MAXB;
+  }
+  function loadMuxer() {
+    if (window.Mp4Muxer) return Promise.resolve();
+    return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = 'assets/mp4-muxer.js'; s.onload = res; s.onerror = function () { rej(new Error('mux')); }; document.head.appendChild(s); });
+  }
+  async function pickCodec() {
+    if (!window.VideoEncoder || !window.VideoFrame) return null;
+    var list = ['avc1.640028', 'avc1.4D0028', 'avc1.42E028', 'avc1.42E01F'];
+    for (var i = 0; i < list.length; i++) {
+      try { var r = await VideoEncoder.isConfigSupported({ codec: list[i], width: BW, height: BH, bitrate: B_RATE, framerate: B_FPS }); if (r && r.supported) return list[i]; } catch (e) {}
+    }
+    return null;
+  }
+  /** 고른 구간 · 영역 → 1424 × 280 · 30장/초 mp4(H.264 · 소리 없음) */
+  async function bootEncode(my, onPct) {
+    var codec = await pickCodec();
+    if (!codec) throw new Error('이 브라우저에서는 영상을 만들 수 없습니다. PC 크롬이나 엣지에서 올려 주세요.');
+    await loadMuxer();
+    var M = window.Mp4Muxer, mux = new M.Muxer({ target: new M.ArrayBufferTarget(), video: { codec: 'avc', width: BW, height: BH, frameRate: B_FPS }, fastStart: 'in-memory' });
+    var bad = null, enc = new VideoEncoder({ output: function (ch, meta) { mux.addVideoChunk(ch, meta); }, error: function (e) { bad = e; } });
+    enc.configure({ codec: codec, width: BW, height: BH, bitrate: B_RATE, framerate: B_FPS, avc: { format: 'avc' } });
+    var cv = document.createElement('canvas'); cv.width = BW; cv.height = BH; var g = cv.getContext('2d');
+    var n = Math.round(my.len * B_FPS / 1000), us = 1e6 / B_FPS;
+    for (var i = 0; i < n; i++) {
+      if (bad) throw bad;
+      if (bv !== my) throw new Error('그만둠');
+      await vSeek(my.v, my.start + i * 1000 / B_FPS);
+      drawCrop(g, my.v, my.crop);
+      var fr = new VideoFrame(cv, { timestamp: Math.round(i * us), duration: Math.round(us) });
+      enc.encode(fr, { keyFrame: i % B_FPS === 0 }); fr.close();
+      while (enc.encodeQueueSize > 6) await sleep(5);
+      onPct(Math.trunc((i + 1) * 100 / n));
+    }
+    await enc.flush(); enc.close();
+    if (bad) throw bad;
+    mux.finalize();
+    return new Uint8Array(mux.target.buffer);
+  }
+  async function bootPoster(my) {
+    await vSeek(my.v, my.start + Math.min(my.len / 2, 2000));
+    var cv = document.createElement('canvas'); cv.width = BW; cv.height = BH; drawCrop(cv.getContext('2d'), my.v, my.crop);
+    var q = 0.82, d = cv.toDataURL('image/jpeg', q);
+    while (d.length > 380000 && q > 0.4) { q -= 0.12; d = cv.toDataURL('image/jpeg', q); }
+    return d.slice(d.indexOf(',') + 1);
+  }
+  $('bup-send').onclick = async function () {
+    bErr('');
+    var code = $('bup-code').value.trim(), nick = $('bup-nick').value.trim().replace(/\s+/g, ' ');
+    var name = $('bup-name').value.trim().replace(/\s+/g, ' '), desc = $('bup-desc').value.trim().replace(/\s+/g, ' ');
+    if (!code) { bErr('구매자 코드를 넣어 주세요.'); return; }
+    if (nick.length < 2 || nick.length > 12 || !/^[0-9A-Za-z가-힣 _.\-]+$/.test(nick)) { bErr('닉네임은 한글 · 영문 · 숫자 2~12자로 넣어 주세요.'); return; }
+    if (!bv) { bErr('영상을 골라 주세요.'); return; }
+    if (!name || name.length > 30) { bErr('이름을 넣어 주세요(30자까지).'); return; }
+    if (desc.length > 40) { bErr('한 줄 설명은 40자까지입니다.'); return; }
+    if (!$('bup-agree').checked) { bErr('공개 동의에 체크해 주세요.'); return; }
+    var my = bv, btn = $('bup-send'); btn.disabled = true;
+    try {
+      var u8;
+      if (bootAsIs(my)) u8 = new Uint8Array(await my.file.arrayBuffer());
+      else { btn.textContent = '영상 만드는 중'; u8 = await bootEncode(my, function (p) { btn.textContent = '영상 만드는 중 ' + p + '%'; }); }
+      if (bv !== my) return;
+      if (u8.length > B_MAXB) throw new Error('영상을 만들지 못했습니다. 길이를 줄여 다시 올려 주세요.');
+      var pv = await bootPoster(my);
+      btn.textContent = '올리는 중';
+      var body = { action: 'theme_upload', client_type: 'SITE', code: code, nick: nick, desc: desc, name: name, kind: 'boot',
+                   len_ms: my.len, file_b64: b64(u8), preview_b64: pv };
+      var res = await fetch(SERVER, { method: 'POST', body: JSON.stringify(body), redirect: 'follow' });
+      var j = await res.json();
+      if (!j || j.result !== 'success') throw new Error((j && j.message) || '접수하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      ls.set('nick', nick);
+      $('bup-no').textContent = '접수번호 ' + String(j.id || '');
+      $('bup-form').hidden = true; $('bup-done').hidden = false; bDrop();
+    } catch (e) { bErr((e && e.message) || '접수하지 못했습니다.'); }
+    finally { btn.disabled = false; btn.textContent = '올리기'; }
+  };
+
   // ── 시작 ──
   loadBoard();
-  if (location.hash === '#edit') tab(true);
+  if (location.hash === '#edit') tab('edit');
+  else if (location.hash === '#boot') tab('boot');
   }
 })();
