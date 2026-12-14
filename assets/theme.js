@@ -194,7 +194,13 @@
       if (!port) { w = sw; h = Math.round(sw / r); if (h > maxH) { h = Math.round(maxH); w = Math.round(h * r); } }
       else { h = Math.round(maxH); w = Math.round(h / r); }
     }
-    f.style.width = w + 'px'; f.style.height = h + 'px'; st.style.height = h + 'px';
+    /* ★12-15 사용자 「세로시 밑에 편집바 양옆에 짤림」 — 판이 실제 폰보다 좁아지면(세로 약 250px) 편집바가 잘린다
+     *   → 실제 폰 폭(세로 412 · 가로 720)으로 그리고 통째로 줄여서 같은 자리에 맞춤 */
+    var need = hz ? 0 : (port ? 412 : 720), sc = need && w < need ? w / need : 1;
+    var lw = sc < 1 ? need : w, lh = sc < 1 ? Math.round(h / sc) : h;
+    f.style.position = 'absolute'; f.style.top = '0'; f.style.left = Math.max(0, Math.round((sw - w) / 2)) + 'px';
+    f.style.transformOrigin = '0 0'; f.style.transform = sc < 1 ? 'scale(' + sc + ')' : 'none';
+    f.style.width = lw + 'px'; f.style.height = lh + 'px'; st.style.height = h + 'px';
     var ed = W(); if (ed) setTimeout(function () { try { ed.relayout(); } catch (e) {} }, 60);
   }
   window.addEventListener('resize', function () { if (!$('pane-edit').hidden) size(); });
