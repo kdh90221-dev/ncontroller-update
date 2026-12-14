@@ -283,7 +283,7 @@
     upSrc = null; $('up-fname').textContent = PC ? '지금 편집한 테마' : '테마 파일을 골라 주세요'; upState('');
     $('up-err').hidden = true; $('up-form').hidden = false; $('up-done').hidden = true;
     var bc = buyerCode(); $('up-code').value = bc; $('up-code').parentNode.hidden = !!bc;
-    $('up-nick').value = ls.get('nick', ''); $('up-agree').checked = false; $('up-send').disabled = false;
+    $('up-nick').value = ls.get('nick', ''); $('up-name').value = ''; $('up-agree').checked = false; $('up-send').disabled = false;
     $('up').hidden = false;
   }
   $('up-cancel').onclick = function () { $('up').hidden = true; };
@@ -294,7 +294,7 @@
       upState('검사 중'); upErr('');
       $('up-fname').textContent = name + '.nctheme · ' + Math.max(1, Math.round(u8.length / 1024)) + 'KB';
       var ok = await loadBytes(u8, name);
-      if (ok) { upSrc = { u8: u8, name: name }; upState('검사 통과'); } else { upSrc = null; upState('고칠 곳 있음', true); }
+      if (ok) { upSrc = { u8: u8, name: name }; upState('검사 통과'); if (!$('up-name').value.trim()) $('up-name').value = String(name || '').slice(0, 30); } else { upSrc = null; upState('고칠 곳 있음', true); }
     });
   };
   function upErr(t) { var e = $('up-err'); e.textContent = t; e.hidden = !t; }
@@ -306,8 +306,10 @@
   $('up-send').onclick = async function () {
     upErr('');
     var code = $('up-code').value.trim(), nick = $('up-nick').value.trim().replace(/\s+/g, ' '), desc = $('up-desc').value.trim().replace(/\s+/g, ' ');
+    var tname = $('up-name').value.trim().replace(/\s+/g, ' ');   /* ★12-15 테마도 이름 칸(부팅 화면과 같게) */
     if (!code) { upErr('구매자 코드를 넣어 주세요.'); return; }
     if (nick.length < 2 || nick.length > 12 || !/^[0-9A-Za-z가-힣 _.\-]+$/.test(nick)) { upErr('닉네임은 한글 · 영문 · 숫자 2~12자로 넣어 주세요.'); return; }
+    if (!tname || tname.length > 30) { upErr('이름은 1~30자로 넣어 주세요.'); return; }
     if (desc.length > 40) { upErr('한 줄 설명은 40자까지입니다.'); return; }
     if (!PC && !upSrc) { upErr('테마 파일을 골라 주세요.'); return; }
     if (!$('up-agree').checked) { upErr('공개 동의에 체크해 주세요.'); return; }
@@ -322,7 +324,7 @@
       var r = await ed.read(u8);
       if (!r || !r.ok) throw new Error('검사를 통과한 테마만 올릴 수 있습니다.');
       var pv = await ed.snapshot(720);
-      var body = { action: 'theme_upload', client_type: 'SITE', code: code, nick: nick, desc: desc, name: r.name || '테마',
+      var body = { action: 'theme_upload', client_type: 'SITE', code: code, nick: nick, desc: desc, name: tname,
                    kind: kindOf(r.pk && r.pk.json), file_b64: b64(u8), preview_b64: pv ? pv.slice(pv.indexOf(',') + 1) : '' };
       var res = await fetch(SERVER, { method: 'POST', body: JSON.stringify(body), redirect: 'follow' });
       var j = await res.json();
