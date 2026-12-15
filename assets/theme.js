@@ -105,6 +105,31 @@
     catch (e) { list = []; }
     draw();
   }
+  /** ★12-15 카드 그림 넘겨 보기 — list.json shots(화면마다 p · h 한 글자) 가 2장 이상이면 화살표 · 점 · 「2 / 6」 · 좌우로 밀기.
+   *  화면 그림 = themes/<id>_<n>.jpg (빌더가 승인 때 그려 올림). shots 가 없으면 지금처럼 한 장. */
+  function shotsNav(pv, im, t) {
+    var s = /^[ph]{2,24}$/.test(String(t.shots || '')) ? String(t.shots) : '';
+    if (!s) return;
+    var n = s.length, i = 0;
+    pv.classList.add('nav');
+    var prev = el('button', 'tc-ar l', '‹'), next = el('button', 'tc-ar r', '›'), cnt = el('span', 'tc-cnt'), dots = el('div', 'tc-dots');
+    prev.type = next.type = 'button'; prev.setAttribute('aria-label', '앞 화면'); next.setAttribute('aria-label', '다음 화면');
+    for (var k = 0; k < n; k++) dots.appendChild(el('i'));
+    function show(k) {
+      i = (k + n) % n;
+      im.src = 'themes/' + t.id + '_' + (i + 1) + '.jpg';
+      pv.classList.toggle('hz', s[i] === 'h');
+      cnt.textContent = (i + 1) + ' / ' + n;
+      for (var d = 0; d < n; d++) dots.children[d].className = d === i ? 'on' : '';
+    }
+    prev.onclick = function () { show(i - 1); }; next.onclick = function () { show(i + 1); };
+    var x0 = null;
+    pv.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    pv.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 30) show(i + (dx < 0 ? 1 : -1)); }, { passive: true });
+    pv.appendChild(prev); pv.appendChild(next); pv.appendChild(cnt); pv.appendChild(dots);
+    im.onerror = null;
+    show(0);
+  }
   function safeName(s) { return String(s || '테마').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim().slice(0, 40) || '테마'; }
   function draw() {
     var g = $('grid'); g.textContent = '';
@@ -123,6 +148,7 @@
       var pv = el('div', 'tc-pv' + (t.kind === 'horizon' ? ' hz' : ''));
       var im = el('img'); im.loading = 'lazy'; im.alt = ''; im.src = 'themes/' + t.id + '.jpg'; im.onerror = function () { im.remove(); };
       pv.appendChild(im); c.appendChild(pv);
+      shotsNav(pv, im, t);
       var b = el('div', 'tc-b');
       var tags = el('div', 'tc-tags');
       if (t.rec) tags.appendChild(el('span', 'tc-tag rec', '추천'));
