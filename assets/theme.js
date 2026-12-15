@@ -10,6 +10,7 @@
  *   ★부팅 화면 나눔(12-13)  boots/list.json(빌더 승인) → 카드(영상 길이 그대로 반복 재생) · 받기 = mp4.
  *              올리기 = 영상 고르기 → 웹앱 「영상 자르기」 와 같은 편집(화면 영역 · 길이 4~8초 · 위치) →
  *              1424 × 280 · 4~8초 mp4 면 원본 그대로, 아니면 브라우저에서 1424 × 280 mp4 로 만들어(WebCodecs + mp4-muxer) 서버 theme_upload(kind boot).
+ *   ★배경화면 나눔(12-15 다음판30)  backgrounds/list.json(빌더 승인) → 카드 · 받기 = JPG. 올리기 = 서버 theme_upload(kind bg_horizon · bg_phone).
  */
 (function () {
   'use strict';
@@ -75,15 +76,18 @@
     $('tab-share').setAttribute('aria-selected', String(w === 'share'));
     $('tab-edit').setAttribute('aria-selected', String(w === 'edit'));
     $('tab-boot').setAttribute('aria-selected', String(w === 'boot'));
-    $('pane-share').hidden = w !== 'share'; $('pane-edit').hidden = PC ? w !== 'edit' : false; $('pane-boot').hidden = w !== 'boot';
+    $('tab-bg').setAttribute('aria-selected', String(w === 'bg'));
+    $('pane-share').hidden = w !== 'share'; $('pane-edit').hidden = PC ? w !== 'edit' : false; $('pane-boot').hidden = w !== 'boot'; $('pane-bg').hidden = w !== 'bg';
     if (w === 'edit') { history.replaceState(null, '', '#edit'); edStart(); size(); }
     else if (w === 'boot') { history.replaceState(null, '', '#boot'); bootBoard(); }
+    else if (w === 'bg') { history.replaceState(null, '', '#bg'); bgBoard(); }
     else history.replaceState(null, '', location.pathname + location.search);
     bootPlay();
   }
   $('tab-share').onclick = function () { tab('share'); };
   $('tab-edit').onclick = function () { tab('edit'); };
   $('tab-boot').onclick = function () { tab('boot'); };
+  $('tab-bg').onclick = function () { tab('bg'); };
 
   // ── 테마 나눔 ──
   var list = [], sort = 'rec', kind = 'all';
@@ -645,9 +649,196 @@
     finally { btn.disabled = false; btn.textContent = '올리기'; }
   };
 
+  // ━━━━━━━━━━━━━━━━ ★배경화면 나눔 (2026-12-15 다음판30) ━━━━━━━━━━━━━━━━
+  //   backgrounds/list.json(빌더 승인) → 카드 · 받기 = JPG(앱 배경 고르기에서 고름 · 「어둡게」 는 받는 사람이 앱에서).
+  //   올리기 = 사진 고르기 → N HORIZON 은 1424 × 280 이 아닐 때만 「화면 영역」 자르기 · 스마트폰 · 태블릿은 자르기 없이(앱이 적용할 때 화면 비율로 자름).
+  //   사진은 늘 캔버스로 다시 그려 올린다(찍은 곳 · 기기 같은 사진 정보가 빠진다).
+  var G_LONG = 2560, G_MAXB = 3 * 1024 * 1024, G_HZ_MAXB = 600 * 1024;
+  var gList = null, gKind = 'horizon', gv = null, gUpKind = 'horizon';
+  var okGid = function (id) { return /^G-\d{4,6}$/.test(String(id || '')); };
+  var G_FOOT = { horizon: '받은 사진은 앱 › 더보기 › 화면 › N HORIZON › 「배경 사진」에서 고릅니다.', phone: '받은 사진은 앱 › 더보기 › 화면 › 계기판 › 「배경」에서 고릅니다.' };
+  async function bgBoard() {
+    if (gList) return;
+    gList = [];
+    try { var r = await fetch('backgrounds/list.json', { cache: 'no-cache' }); var j = r.ok ? await r.json() : null; gList = j && Array.isArray(j.backgrounds) ? j.backgrounds.filter(function (t) { return t && okGid(t.id); }) : []; }
+    catch (e) { gList = []; }
+    bgDraw();
+  }
+  function bgDraw() {
+    var g = $('ggrid'); g.textContent = ''; g.className = 'th-grid' + (gKind === 'horizon' ? ' bt-grid' : '');
+    $('gfoot').textContent = G_FOOT[gKind];
+    var a = (gList || []).filter(function (t) { return (t.kind === 'horizon') === (gKind === 'horizon'); }).sort(function (x, y) {
+      if (!!x.rec !== !!y.rec) return x.rec ? -1 : 1;
+      return String(y.date || '').localeCompare(String(x.date || '')) || String(y.id).localeCompare(String(x.id));
+    });
+    $('gempty').hidden = a.length > 0;
+    a.forEach(function (t) {
+      var c = el('article', 'tc');
+      var pv = el('div', 'gc-pv' + (t.kind === 'horizon' ? ' hz' : ''));
+      var im = el('img'); im.loading = 'lazy'; im.alt = ''; im.src = 'backgrounds/' + t.id + '_s.jpg'; im.onerror = function () { im.remove(); };
+      pv.appendChild(im); c.appendChild(pv);
+      var b = el('div', 'tc-b');
+      if (t.rec) { var tg = el('div', 'tc-tags'); tg.appendChild(el('span', 'tc-tag rec', '추천')); b.appendChild(tg); }
+      b.appendChild(el('h3', 'tc-n', String(t.name || '')));
+      b.appendChild(el('p', 'tc-by', String(t.nick || '') + (t.date ? ' · ' + String(t.date).slice(5).replace('-', '.') : '')));
+      if (t.desc) b.appendChild(el('p', 'tc-d', String(t.desc)));
+      var bt = el('div', 'tc-btns');
+      var dl = el('a', 'btn small primary', '받기'); dl.href = 'backgrounds/' + t.id + '.jpg'; dl.download = safeName(t.name).replace(/ /g, '_') + '.jpg';
+      bt.appendChild(dl); b.appendChild(bt);
+      c.appendChild(b); g.appendChild(c);
+    });
+  }
+  seg('gkind', function (v) { gKind = v; bgDraw(); });
+
+  // ── 배경화면 올리기 ──
+  function gErr(t) { var e = $('gup-err'); e.textContent = t || ''; e.hidden = !t; }
+  function gDrop() { if (gv) { try { URL.revokeObjectURL(gv.url); } catch (e) {} } gv = null; }
+  function gClose() { $('gup').hidden = true; gDrop(); }
+  function gKindSet(v) {
+    gUpKind = v;
+    $('gup-kind').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); });
+    gEditor();
+  }
+  $('gup-kind').querySelectorAll('button').forEach(function (b) { b.onclick = function () { gKindSet(b.dataset.v); }; });
+  function openBgUpload() {
+    gDrop();
+    $('gup-fname').textContent = '사진을 골라 주세요'; $('gup-ed').hidden = true; gErr('');
+    $('gup-form').hidden = false; $('gup-done').hidden = true;
+    var bc = buyerCode(); $('gup-code').value = bc; $('gup-code').parentNode.hidden = !!bc;
+    $('gup-nick').value = ls.get('nick', ''); $('gup-name').value = ''; $('gup-desc').value = '';
+    $('gup-agree').checked = false; $('gup-send').disabled = false; $('gup-send').textContent = '올리기';
+    gKindSet(gKind);
+    $('gup').hidden = false;
+  }
+  $('btn-gup').onclick = openBgUpload;
+  $('gup-cancel').onclick = gClose;
+  $('gup-ok').onclick = gClose;
+  function gCropReset(my) {
+    var ar = BW / BH, va = my.w / my.h;
+    my.crop = va >= ar ? { l: (1 - ar / va) / 2, t: 0, r: (1 + ar / va) / 2, b: 1 } : { l: 0, t: (1 - va / ar) / 2, r: 1, b: (1 + va / ar) / 2 };
+  }
+  $('gup-pick').onclick = function () {
+    var p = $('pick'); p.value = ''; p.accept = 'image/*';
+    p.onchange = function () {
+      p.accept = '';
+      var f = p.files && p.files[0]; if (!f) return;
+      gDrop(); gErr(''); $('gup-ed').hidden = true;
+      var url = URL.createObjectURL(f), im = new Image();
+      im.onload = function () {
+        if (!im.naturalWidth || !im.naturalHeight) { URL.revokeObjectURL(url); gErr('사진을 열 수 없습니다.'); return; }
+        gv = { url: url, im: im, w: im.naturalWidth, h: im.naturalHeight, name: f.name };
+        gCropReset(gv);
+        $('gup-fname').textContent = f.name + ' · ' + gv.w + ' × ' + gv.h;
+        if (!$('gup-name').value.trim()) $('gup-name').value = String(f.name || '').replace(/\.[^.]+$/, '').slice(0, 30);
+        gEditor();
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); $('gup-fname').textContent = '사진을 골라 주세요'; gErr('사진을 열 수 없습니다.'); };
+      im.src = url;
+    };
+    p.click();
+  };
+  /** N HORIZON 이고 사진이 1424 × 280 이 아닐 때만 자르기 틀을 보인다 */
+  function gNeedCrop() { return !!gv && gUpKind === 'horizon' && !(gv.w === BW && gv.h === BH); }
+  function gPaint() {
+    var my = gv, cv = $('gup-cv'); if (!my || $('gup-ed').hidden) return;
+    var wd = cv.clientWidth || 560, ht = Math.min(340, Math.round(wd * my.h / my.w)), dpr = window.devicePixelRatio || 1;
+    if (cv.width !== Math.round(wd * dpr) || cv.height !== Math.round(ht * dpr)) { cv.style.height = ht + 'px'; cv.width = Math.round(wd * dpr); cv.height = Math.round(ht * dpr); }
+    var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, wd, ht);
+    var s = Math.min(wd / my.w, ht / my.h), iw = my.w * s, ih = my.h * s, ix = (wd - iw) / 2, iy = (ht - ih) / 2;
+    cv._img = { ix: ix, iy: iy, iw: iw, ih: ih };
+    g.drawImage(my.im, ix, iy, iw, ih);
+    var c = my.crop, bx = { l: ix + c.l * iw, t: iy + c.t * ih, r: ix + c.r * iw, b: iy + c.b * ih };
+    g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(ix, iy, iw, bx.t - iy); g.fillRect(ix, bx.b, iw, iy + ih - bx.b); g.fillRect(ix, bx.t, bx.l - ix, bx.b - bx.t); g.fillRect(bx.r, bx.t, ix + iw - bx.r, bx.b - bx.t);
+    g.strokeStyle = '#A1C4EB'; g.lineWidth = 2; g.strokeRect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t);
+    g.fillStyle = '#A1C4EB'; [bx.l, bx.r].forEach(function (x) { [bx.t, bx.b].forEach(function (y) { g.fillRect(x - 5, y - 5, 10, 10); }); });
+  }
+  function gEditor() {
+    var need = gNeedCrop();
+    $('gup-ed').hidden = !need;
+    if (need) { gPaint(); requestAnimationFrame(gPaint); }
+  }
+  window.addEventListener('resize', gPaint);
+  (function () {   // 화면 영역 — 끌어서 옮기기 · 모서리로 크기(비율 고정) · 부팅 화면 올리기와 같은 틀
+    var cv = $('gup-cv'), mode = 0, lx = 0, ly = 0, ax = 0, ay = 0, ar = BW / BH;
+    var pos = function (e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.onpointerdown = function (e) {
+      var my = gv, q = pos(e), x = q[0], y = q[1], m = cv._img; if (!my || !m) return; var c = my.crop;
+      var bx = { l: m.ix + c.l * m.iw, t: m.iy + c.t * m.ih, r: m.ix + c.r * m.iw, b: m.iy + c.b * m.ih };
+      var cs = [[bx.l, bx.t], [bx.r, bx.t], [bx.l, bx.b], [bx.r, bx.b]], hit = cs.findIndex(function (p) { return Math.abs(x - p[0]) < 22 && Math.abs(y - p[1]) < 22; });
+      mode = hit >= 0 ? 2 : (x >= bx.l && x <= bx.r && y >= bx.t && y <= bx.b ? 1 : 0);
+      if (hit >= 0) { ax = cs[3 - hit][0]; ay = cs[3 - hit][1]; }
+      lx = x; ly = y; if (mode) cv.setPointerCapture(e.pointerId);
+    };
+    cv.onpointermove = function (e) {
+      var my = gv; if (!mode || !my) return; var q = pos(e), x = q[0], y = q[1], m = cv._img, c = my.crop;
+      if (mode === 1) {
+        var dx = Math.max(-c.l, Math.min(1 - c.r, (x - lx) / m.iw)), dy = Math.max(-c.t, Math.min(1 - c.b, (y - ly) / m.ih));
+        c.l += dx; c.r += dx; c.t += dy; c.b += dy; lx = x; ly = y;
+      } else {
+        var w = Math.max(60, Math.abs(x - ax)), h = w / ar;
+        var maxW = x < ax ? ax - m.ix : m.ix + m.iw - ax, maxH = y < ay ? ay - m.iy : m.iy + m.ih - ay;
+        if (w > maxW) { w = maxW; h = w / ar; } if (h > maxH) { h = maxH; w = h * ar; }
+        var l = x < ax ? ax - w : ax, t = y < ay ? ay - h : ay;
+        my.crop = { l: (l - m.ix) / m.iw, t: (t - m.iy) / m.ih, r: (l + w - m.ix) / m.iw, b: (t + h - m.iy) / m.ih };
+      }
+      gPaint();
+    };
+    cv.onpointerup = cv.onpointercancel = function () { mode = 0; };
+  })();
+  function jpegOf(cv, q0, maxB) {
+    var q = q0, d = cv.toDataURL('image/jpeg', q);
+    while (d.length * 0.75 > maxB && q > 0.45) { q -= 0.08; d = cv.toDataURL('image/jpeg', q); }
+    return d.length * 0.75 > maxB ? null : d.slice(d.indexOf(',') + 1);
+  }
+  /** 올릴 사진 · 카드 사진 — { file, pv } (base64) */
+  function bgMake(my, kind) {
+    var cv = document.createElement('canvas'), g;
+    if (kind === 'horizon') {
+      cv.width = BW; cv.height = BH; g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, BW, BH);
+      var c = (my.w === BW && my.h === BH) ? { l: 0, t: 0, r: 1, b: 1 } : my.crop;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(my.im, c.l * my.w, c.t * my.h, (c.r - c.l) * my.w, (c.b - c.t) * my.h, 0, 0, BW, BH);
+    } else {
+      var k = Math.min(1, G_LONG / Math.max(my.w, my.h));
+      cv.width = Math.max(1, Math.round(my.w * k)); cv.height = Math.max(1, Math.round(my.h * k));
+      g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
+      g.imageSmoothingQuality = 'high'; g.drawImage(my.im, 0, 0, cv.width, cv.height);
+    }
+    var file = jpegOf(cv, 0.9, kind === 'horizon' ? G_HZ_MAXB : G_MAXB);
+    var pw = 720, sc = document.createElement('canvas'); sc.width = Math.min(pw, cv.width); sc.height = Math.max(1, Math.round(cv.height * sc.width / cv.width));
+    var sg = sc.getContext('2d'); sg.imageSmoothingQuality = 'high'; sg.drawImage(cv, 0, 0, sc.width, sc.height);
+    return { file: file, pv: jpegOf(sc, 0.82, 280 * 1024) };
+  }
+  $('gup-send').onclick = async function () {
+    gErr('');
+    var code = $('gup-code').value.trim(), nick = $('gup-nick').value.trim().replace(/\s+/g, ' ');
+    var name = $('gup-name').value.trim().replace(/\s+/g, ' '), desc = $('gup-desc').value.trim().replace(/\s+/g, ' ');
+    if (!code) { gErr('구매자 코드를 넣어 주세요.'); return; }
+    if (nick.length < 2 || nick.length > 12 || !/^[0-9A-Za-z가-힣 _.\-]+$/.test(nick)) { gErr('닉네임은 한글 · 영문 · 숫자 2~12자로 넣어 주세요.'); return; }
+    if (!gv) { gErr('사진을 골라 주세요.'); return; }
+    if (!name || name.length > 30) { gErr('이름을 넣어 주세요(30자까지).'); return; }
+    if (desc.length > 40) { gErr('한 줄 설명은 40자까지입니다.'); return; }
+    if (!$('gup-agree').checked) { gErr('공개 동의에 체크해 주세요.'); return; }
+    var my = gv, kind = gUpKind, btn = $('gup-send'); btn.disabled = true; btn.textContent = '올리는 중';
+    try {
+      var m = bgMake(my, kind);
+      if (!m.file || !m.pv) throw new Error('사진을 만들지 못했습니다. 다른 사진으로 올려 주세요.');
+      var body = { action: 'theme_upload', client_type: 'SITE', code: code, nick: nick, desc: desc, name: name, kind: kind === 'horizon' ? 'bg_horizon' : 'bg_phone',
+                   file_b64: m.file, preview_b64: m.pv };
+      var res = await fetch(SERVER, { method: 'POST', body: JSON.stringify(body), redirect: 'follow' });
+      var j = await res.json();
+      if (!j || j.result !== 'success') throw new Error((j && j.message) || '접수하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      ls.set('nick', nick);
+      $('gup-no').textContent = '접수번호 ' + String(j.id || '');
+      $('gup-form').hidden = true; $('gup-done').hidden = false; gDrop();
+    } catch (e) { gErr((e && e.message) || '접수하지 못했습니다.'); }
+    finally { btn.disabled = false; btn.textContent = '올리기'; }
+  };
+
   // ── 시작 ──
   loadBoard();
   if (location.hash === '#edit') tab('edit');
   else if (location.hash === '#boot') tab('boot');
+  else if (location.hash === '#bg') tab('bg');
   }
 })();
