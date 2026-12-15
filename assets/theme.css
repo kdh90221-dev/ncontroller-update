@@ -97,3 +97,11 @@
 .bt-nudge { display: flex; gap: 8px; margin-top: 8px; }
 .bt-nudge .btn { flex: 1; justify-content: center; }
 .bt-grid { grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); }
+
+/* ★배경화면 나눔 (2026-12-15 다음판30) — N HORIZON 카드는 1424:280 · 폰 카드는 테마 카드와 같은 틀 */
+.gc-pv { aspect-ratio: 16 / 7; background: #000; overflow: hidden; }
+.gc-pv.hz { aspect-ratio: 1424 / 280; }
+.gc-pv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bt-top { margin-top: 0; }
+.gup-pick { margin-top: 12px; }
+.up-file #gup-fname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
