@@ -11,22 +11,33 @@
 <meta property="og:description" content="아반떼 N 전용 배기 컨트롤러와 앞유리 아래 막대형 디스플레이. 배기 밸브 0~100% 조절, 나만의 계기판 · 순정 내비 안내 · 랩타이머 · 고장코드까지.">
 <meta property="og:image" content="https://ncontroller.kr/img/v2x/hero.jpg">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css?v=99b293b2">
+<link rel="stylesheet" href="assets/site.css?v=bfa87702">
 <link rel="stylesheet" href="assets/promo2.css?v=e4b38f30">
+<style>
+#cluster .vx-pane{display:flex;flex-direction:column;gap:18px;align-items:stretch}
+#cluster .vx-pane>.txt{order:-1;flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:10px 28px}
+#cluster .vx-pane>.txt .vx-p{flex:1 1 420px;max-width:600px}
+#cluster .vx-pane>.txt .vx-chips{flex:1 1 360px;align-content:flex-start}
+#cluster .vx-pane>.txt .vx-li{flex-basis:100%}
+#cluster .p-wides{grid-template-columns:1fr}
+#cluster .p-wides.two{grid-template-columns:1fr 1fr}
+#cluster .p-wide{background:#0d0f12;border:1px solid #23272e;border-radius:26px;padding:14px;box-shadow:0 0 0 1px #000 inset,0 18px 40px -20px rgba(0,0,0,.8)}
+#cluster .p-wide img{border-radius:12px}
+#cluster .p-wide.ai{max-width:860px;width:100%;justify-self:center;padding:0;border-radius:14px}
+@media (max-width:860px){#cluster .p-wides.two{grid-template-columns:1fr}#cluster .p-wide{border-radius:18px;padding:8px}#cluster .p-wide img{border-radius:8px}}
+</style>
 </head>
 <body class="promo">
 <header class="top"><div class="wrap">
   <a class="logo" href="index.html"><span class="mark" aria-hidden="true"></span>N CONTROLLER</a>
   <nav class="nav">
-    <a href="index.html#products">제품</a>
+    <a href="v2x.html" class="on" aria-current="page">V2X · N HORIZON</a>
     <a href="v2e.html">V2E</a>
-    <a href="v2x.html">V2X · N HORIZON</a>
-    <a href="theme.html">테마</a>
+    <a href="reviews.html" data-rv hidden>후기</a>
     <a href="price.html">가격 · 구매</a>
-    <a href="index.html#download">다운로드</a>
-    <a href="index.html#manual">설명서</a>
     <a href="index.html#contact">문의</a>
   </nav>
+  <a class="lbtn" href="lounge.html">오너 라운지</a>
 </div></header>
 
 <section class="p-hero"><div class="wrap">
@@ -211,9 +222,9 @@
   <div class="vx-tabbox">
     <div class="tabs" role="tablist"><button role="tab" aria-selected="true">꾸미기</button><button role="tab" aria-selected="false">위젯</button><button role="tab" aria-selected="false">주행보조</button><button role="tab" aria-selected="false">알림</button><button role="tab" aria-selected="false">모드 전환</button><button role="tab" aria-selected="false">AI 테마</button></div>
     <div class="panel on"><div class="vx-pane">
-      <div class="p-wides"><figure class="p-wide"><img src="img/v2x/030.jpg" alt="계기판 화면" loading="lazy" width="1400" height="630"></figure><figure class="p-wide"><img src="img/v2x/040.jpg" alt="계기판 꾸미기 예시" loading="lazy" width="1400" height="630"></figure></div>
+      <div class="p-wides"><figure class="p-wide"><img src="img/v2x/030.jpg" alt="계기판 화면" loading="lazy" width="1400" height="630"></figure></div><div class="p-wides two"><figure class="p-wide"><img src="img/v2x/040.jpg" alt="계기판 꾸미기 예시" loading="lazy" width="1400" height="630"></figure><figure class="p-wide"><img src="img/v2x/046.jpg" alt="계기판 꾸미기 예시" loading="lazy"></figure></div>
       <div class="txt">
-        <p class="vx-p">보고 싶은 값만 골라 원하는 자리에 놓고 크기도 바꿉니다. 폰 화면을 그대로 계기판으로 씁니다.</p>
+        <p class="vx-p">폰이나 태블릿을 그대로 계기판으로 씁니다. 보고 싶은 값만 골라 원하는 자리에 놓고 크기도 바꿉니다.</p>
         <div class="vx-chips"><span>막대 타코 13가지</span><span>원형 타코 8가지</span><span>시프트램프</span><span>G 미터</span><span>타이어 온도</span><span>주차 센서</span></div>
       </div>
     </div></div>
@@ -235,16 +246,15 @@
       <div class="vx-pops"><figure><img src="img/v2x/pop/fcw.png" alt="전방 충돌 알림" loading="lazy"><figcaption>전방 충돌</figcaption></figure><figure><img src="img/v2x/pop/hands1.png" alt="핸들을 잡으십시오 알림" loading="lazy"><figcaption>핸들 1단계</figcaption></figure><figure><img src="img/v2x/pop/hands2.png" alt="핸들 · 2단계 알림" loading="lazy"><figcaption>핸들 2단계</figcaption></figure><figure><img src="img/v2x/pop/cancel.png" alt="주행보조 해제 알림" loading="lazy"><figcaption>주행보조 해제</figcaption></figure><figure><img src="img/v2x/pop/abs.png" alt="ABS 알림" loading="lazy"><figcaption>ABS</figcaption></figure><figure><img src="img/v2x/pop/tcs.png" alt="TCS 알림" loading="lazy"><figcaption>TCS</figcaption></figure><figure><img src="img/v2x/pop/door.png" alt="문 · 트렁크 · 보닛 알림" loading="lazy"><figcaption>문 · 트렁크</figcaption></figure><figure><img src="img/v2x/pop/belt.png" alt="안전벨트 알림" loading="lazy"><figcaption>안전벨트</figcaption></figure><figure><img src="img/v2x/pop/tpms.png" alt="타이어 공기압 알림" loading="lazy"><figcaption>공기압</figcaption></figure><figure><img src="img/v2x/pop/fuel.png" alt="연료 부족 알림" loading="lazy"><figcaption>연료 부족</figcaption></figure><figure><img src="img/v2x/pop/park.png" alt="주차 센서 알림" loading="lazy"><figcaption>주차 센서</figcaption></figure><figure><img src="img/v2x/pop/depart.png" alt="앞차 출발 알림" loading="lazy"><figcaption>앞차 출발</figcaption></figure><figure class="w2"><img src="img/v2x/pop/cruise.png" alt="스마트 크루즈 알림" loading="lazy"><figcaption>스마트 크루즈</figcaption></figure><figure class="w2"><img src="img/v2x/pop/hvac.png" alt="공조 알림" loading="lazy"><figcaption>공조</figcaption></figure><figure><img src="img/v2x/pop/ngs.png" alt="NGS 알림" loading="lazy"><figcaption>NGS</figcaption></figure><figure><img src="img/v2x/pop/ngswait.png" alt="NGS 대기 알림" loading="lazy"><figcaption>NGS 대기</figcaption></figure><figure><img src="img/v2x/pop/oct.png" alt="고급유 학습 완료 알림" loading="lazy"><figcaption>고급유 완료</figcaption></figure><figure><img src="img/v2x/pop/oct2.png" alt="고급유 학습 초기화 알림" loading="lazy"><figcaption>고급유 초기화</figcaption></figure><figure><img src="img/v2x/pop/oct3.png" alt="주유로 학습 초기화 알림" loading="lazy"><figcaption>주유로 초기화</figcaption></figure><figure><img src="img/v2x/pop/wiper.png" alt="와이퍼 알림" loading="lazy"><figcaption>와이퍼</figcaption></figure><figure><img src="img/v2x/pop/seat.png" alt="시트 열선 알림" loading="lazy"><figcaption>시트 열선</figcaption></figure><figure><img src="img/v2x/pop/vent.png" alt="시트 통풍 알림" loading="lazy"><figcaption>시트 통풍</figcaption></figure><figure><img src="img/v2x/pop/wheel.png" alt="핸들 열선 알림" loading="lazy"><figcaption>핸들 열선</figcaption></figure><figure><img src="img/v2x/pop/esc.png" alt="ESC OFF 알림" loading="lazy"><figcaption>ESC OFF</figcaption></figure><figure><img src="img/v2x/pop/phone.png" alt="폰 연결 알림" loading="lazy"><figcaption>폰 연결</figcaption></figure><figure><img src="img/v2x/pop/phoneoff.png" alt="폰 연결 끊김 알림" loading="lazy"><figcaption>연결 끊김</figcaption></figure></div>
     </div>
     <div class="panel"><div class="vx-pane">
-      <div class="p-wides"><figure class="p-wide"><img src="img/v2x/073.gif" alt="드라이브 모드 전환 효과" loading="lazy" width="800" height="360"></figure><figure class="p-wide"><img src="img/v2x/083.gif" alt="폰 계기판 모드 전환" loading="lazy" width="1000" height="375"></figure></div>
+      <div class="p-wides two"><figure class="p-wide"><img src="img/v2x/073.gif" alt="드라이브 모드 전환 효과" loading="lazy" width="800" height="360"></figure><figure class="p-wide ai" style="padding:0;border-radius:14px"><img src="img/v2x/083.gif" alt="폰 계기판 모드 전환" loading="lazy" width="1000" height="375"></figure></div>
       <div class="txt">
-        <p class="vx-p">드라이브 모드를 바꾸면 에코 · 스포츠 · N마다 다른 효과로 화면이 넘어가고, 모드마다 만들어 둔 화면이 뜹니다.</p>
+        <p class="vx-p">드라이브 모드를 바꾸면 에코 · 스포츠 · N마다 다른 효과로 화면이 넘어가고, 모드마다 만들어 둔 화면이 뜹니다. 추천 테마 하나면 모드별 화면 6장이 한 번에 들어갑니다.</p>
       </div>
     </div></div>
     <div class="panel"><div class="vx-pane">
-      <div class="p-wides"><figure class="p-wide"><img src="img/v2x/072.jpg" alt="AI로 만든 계기판 테마" loading="lazy" width="1400" height="728"></figure></div>
+      <div class="p-wides"><figure class="p-wide ai"><img src="img/v2x/072.jpg" alt="AI로 만든 계기판 테마" loading="lazy" width="1400" height="728"></figure></div>
       <div class="txt">
-        <p class="vx-p">원하는 계기판을 말로 설명하면 AI가 테마 파일을 만들어 줍니다. 앱에서 불러오면 바로 적용되고, 언제든 기본으로 되돌릴 수 있습니다.</p>
-        <p class="vx-p">다른 오너들이 꾸민 테마를 받아 바로 써 보세요.</p>
+        <p class="vx-p">원하는 계기판을 말로 설명하면 AI가 테마 파일을 만들어 줍니다. 앱에서 불러오면 바로 적용되고, 언제든 기본으로 되돌릴 수 있습니다. 다른 오너들이 꾸민 테마와 배경화면도 받아 바로 써 보세요.</p>
         <p class="vx-li"><a href="manual/theme.html">테마 만드는 방법 보기</a> · <a href="theme.html">테마 나눔 보기</a></p>
       </div>
     </div></div>
@@ -409,14 +419,18 @@
 <section class="block p-sec" id="values"><div class="wrap">
   <details class="vx-fold"><summary>볼 수 있는 차량 정보 250가지</summary><div class="in">
     <p class="lead">아래 값은 모두 홈 화면이나 계기판 위젯에 넣을 수 있습니다.</p>
-    <div class="grid p-notes"><div class="card"><h3>엔진 · 출력</h3><p>RPM · 토크 · 목표 토크 · 마력 · 엔진 부하 · 토크율 · 악셀 개도 · 스로틀 개도 · 목표 공회전 · 엔진 상태 · 시동 스위치</p></div><div class="card"><h3>부스트 · 온도</h3><p>부스트 · 목표 부스트 · 흡기압 · NGS 작동 · NGS 오버부스트 · 수온 · 오일온 · 흡기온 · 실내온 · 외기온</p></div><div class="card"><h3>연료</h3><p>연료량(% · L) · 주행가능거리 · 평균연비 · 순간연비 · 연료 트림(단기 · 장기) · 연료 시스템 상태 · 연료 압력(레일 · 저압 · 목표)</p></div><div class="card"><h3>변속기 · 기어</h3><p>기어 · 기어비 · 클러치 슬립 토크 · 변속기온 · DCT 클러치온(홀수 · 짝수) · 변속기 오일온(제어 · 윤활)</p></div><div class="card"><h3>타이어</h3><p>공기압 4륜 · 온도 4륜 · 바퀴별 공기압 경고 · TPMS 경고</p></div><div class="card"><h3>자세 · 제동 · 조향</h3><p>횡G · 종G · 가감속도 · 요레이트 · 조향각 · 조향 속도 · 조향 토크 · 브레이크 압력 · ABS · TCS 개입 · 급제동 경보 · 도로 경사 · 주차브레이크 · 오토홀드</p></div><div class="card"><h3>주행보조</h3><p>크루즈 상태 · 설정 속도 · 정차 유지 · 앞차 인식 · 앞차 거리 · 상대 속도 · 차간거리 단계 · 차선 인식 · 차선이탈 경고 · 조향보조 · 조향 개입 · 핸들을 잡으십시오 · 후측방 · 하차안전 · 후방교차 경고(좌 · 우) · 표지판 제한속도 · 전방충돌방지 · 주차 센서 앞뒤 6곳</p></div><div class="card"><h3>배기</h3><p>밸브 각도(실시간) · 배기온 · 지금 배기 모드</p></div><div class="card"><h3>속도 · 주행</h3><p>속도 · 바퀴별 속도 4륜 · 총주행거리</p></div><div class="card"><h3>드라이브 모드</h3><p>드라이브 모드 · 커스텀 프로필 · 엔진 · 미션 · 서스펜션 · 스티어링 · ESC · E-LSD · 배기</p></div><div class="card"><h3>도어 · 등화</h3><p>도어 4곳 · 트렁크 · 보닛 · 깜박이 · 비상등 · 전조등 하향 · 상향 · 오토 상향등 · 미등 · 와이퍼 · 계기판 밝기 · 운전석 창문</p></div><div class="card"><h3>안전벨트 · 에어백</h3><p>안전벨트 5좌석 · 에어백 경고 · 조수석 착좌 · 승객 구분</p></div><div class="card"><h3>공조 · 시트 · 배터리</h3><p>설정 온도(운전석 · 조수석) · 풍량 · 송풍 모드 · A/C · 내외기 · 오토 · 공기청정 · 성에 제거 · 뒷유리 열선 · 시트 열선 · 통풍 · 핸들 열선 · 냉매 압력 · 배터리 전압 · 충전량 · 수명 · 온도</p></div><div class="card"><h3>계기판 표시등</h3><p>체크엔진 · 엔진오일 · 에어백 · ABS · TPMS · 배터리 · 도어 · 안전벨트 · 차체자세제어 · 주차브레이크 · 오토홀드 · 차선이탈 · 조향보조 · 후측방 · 깜박이 · 전조등 · 열선</p></div><div class="card"><h3>경로안내 · 단속</h3><p>회전 안내 · 남은 거리(1차 · 2차) · 지점 이름 · 목적지 · 목적지까지 거리 · 도착 예정 시각 · 나침반 · 차선 안내 · 단속카메라 거리 · 단속 속도 · 도로 제한속도 · 보호구역 · 주의 표지</p></div><div class="card"><h3>주행 기록</h3><p>누적 사용 시간 · 이번 주행 거리 · 시간 · 최고 속도 · 최고 RPM · 최고 횡G · 최고 가속 · 제동G · 최근 운행 · 트립 · 정비 알림 · 휠슬립</p></div><div class="card"><h3>미디어 · 정보 · 랩타이머</h3><p>오디오 소스 · 곡 제목 · 라디오 주파수 · 방송 이름 · DMB 채널 · 볼륨 · 통화 상대 · 연결된 폰 · 날씨 · 대기질 · 시각 · 빌트인 캠 배터리 · 지금 랩 · 지난 랩 · 랩 수 · 베스트 랩 · 베스트 대비</p></div><div class="card"><h3>진단기 값 가져오기</h3><p>위 목록에 없는 값도 진단기 화면에서 가져와 8개까지 더 볼 수 있습니다.</p></div><div class="card"><h3>고장코드 검사 시스템 26곳</h3><p>엔진 · 변속기(DCT) · E-LSD · 제동(ABS · VDC) · 파워 스티어링 · 전자제어 서스펜션 · 주차 보조 · 전방 카메라 · 전방 레이더 · 후측방 레이더 좌 · 우 · 에어백 · 승객 구분 · 에어컨 · 후방 모니터 · 빌트인 캠 · 계기판 · 스마트키 · 통합 바디(BCM · TPMS) · 무드램프 · 멀티펑션 스위치 · 파워 시트 · 앞 · 뒤 시트 열선 · 통풍 · 무선 충전 · 실내 전력 제어</p></div></div>
+    <div class="grid p-notes"><div class="card"><h3>엔진 · 출력</h3><p>RPM · 토크 · 목표 토크 · 마력 · 엔진 부하 · 토크율 · 악셀 개도 · 스로틀 개도 · 목표 공회전 · 엔진 상태 · 시동 스위치</p></div><div class="card"><h3>부스트 · 온도</h3><p>부스트 · 목표 부스트 · 흡기압 · NGS 작동 · NGS 오버부스트 · 수온 · 오일온 · 흡기온 · 실내온 · 외기온</p></div><div class="card"><h3>연료</h3><p>연료량(% · L) · 주행가능거리 · 평균연비 · 순간연비 · 연료 트림(단기 · 장기) · 연료 시스템 상태 · 연료 압력(레일 · 저압 · 목표)</p></div><div class="card"><h3>변속기 · 기어</h3><p>기어 · 기어비 · 클러치 슬립 토크 · E-LSD 클러치 토크 · 변속기온 · DCT 클러치온(홀수 · 짝수) · 변속기 오일온(제어 · 윤활)</p></div><div class="card"><h3>타이어</h3><p>공기압 4륜 · 온도 4륜 · 바퀴별 공기압 경고 · TPMS 경고</p></div><div class="card"><h3>자세 · 제동 · 조향</h3><p>횡G · 종G · 가감속도 · 요레이트 · 조향각 · 조향 속도 · 조향 토크 · 브레이크 압력 · ABS · TCS 개입 · 급제동 경보 · 도로 경사 · 주차브레이크 · 오토홀드</p></div><div class="card"><h3>주행보조</h3><p>크루즈 상태 · 설정 속도 · 정차 유지 · 앞차 인식 · 앞차 거리 · 상대 속도 · 차간거리 단계 · 차선 인식 · 차선이탈 경고 · 조향보조 · 조향 개입 · 핸들을 잡으십시오 · 후측방 · 하차안전 · 후방교차 경고(좌 · 우) · 표지판 제한속도 · 전방충돌방지 · 주차 센서 앞뒤 6곳</p></div><div class="card"><h3>배기</h3><p>밸브 각도(실시간) · 배기온 · 지금 배기 모드</p></div><div class="card"><h3>속도 · 주행</h3><p>속도 · 바퀴별 속도 4륜 · 총주행거리</p></div><div class="card"><h3>드라이브 모드</h3><p>드라이브 모드 · 커스텀 프로필 · 엔진 · 미션 · 서스펜션 · 스티어링 · ESC · E-LSD · 배기</p></div><div class="card"><h3>도어 · 등화</h3><p>도어 4곳 · 트렁크 · 보닛 · 깜박이 · 비상등 · 전조등 하향 · 상향 · 오토 상향등 · 미등 · 와이퍼 · 계기판 밝기 · 운전석 창문</p></div><div class="card"><h3>안전벨트 · 에어백</h3><p>안전벨트 5좌석 · 에어백 경고 · 조수석 착좌 · 승객 구분</p></div><div class="card"><h3>공조 · 시트 · 배터리</h3><p>설정 온도(운전석 · 조수석) · 풍량 · 송풍 모드 · A/C · 내외기 · 오토 · 공기청정 · 성에 제거 · 뒷유리 열선 · 시트 열선 · 통풍 · 핸들 열선 · 냉매 압력 · 배터리 전압 · 충전량 · 수명 · 온도</p></div><div class="card"><h3>계기판 표시등</h3><p>체크엔진 · 엔진오일 · 에어백 · ABS · TPMS · 배터리 · 도어 · 안전벨트 · 차체자세제어 · 주차브레이크 · 오토홀드 · 차선이탈 · 조향보조 · 후측방 · 깜박이 · 전조등 · 열선</p></div><div class="card"><h3>경로안내 · 단속</h3><p>회전 안내 · 남은 거리(1차 · 2차) · 지점 이름 · 목적지 · 목적지까지 거리 · 도착 예정 시각 · 나침반 · 차선 안내 · 단속카메라 거리 · 단속 속도 · 도로 제한속도 · 보호구역 · 주의 표지</p></div><div class="card"><h3>주행 기록</h3><p>누적 사용 시간 · 이번 주행 거리 · 시간 · 최고 속도 · 최고 RPM · 최고 횡G · 최고 가속 · 제동G · 최근 운행 · 트립 · 정비 알림 · 휠슬립</p></div><div class="card"><h3>미디어 · 정보 · 랩타이머</h3><p>오디오 소스 · 곡 제목 · 라디오 주파수 · 방송 이름 · DMB 채널 · 볼륨 · 통화 상대 · 연결된 폰 · 날씨 · 대기질 · 시각 · 빌트인 캠 배터리 · 지금 랩 · 지난 랩 · 랩 수 · 베스트 랩 · 베스트 대비</p></div><div class="card"><h3>진단기 값 가져오기</h3><p>위 목록에 없는 값도 진단기 화면에서 가져와 8개까지 더 볼 수 있습니다.</p></div><div class="card"><h3>고장코드 검사 시스템 26곳</h3><p>엔진 · 변속기(DCT) · E-LSD · 제동(ABS · VDC) · 파워 스티어링 · 전자제어 서스펜션 · 주차 보조 · 전방 카메라 · 전방 레이더 · 후측방 레이더 좌 · 우 · 에어백 · 승객 구분 · 에어컨 · 후방 모니터 · 빌트인 캠 · 계기판 · 스마트키 · 통합 바디(BCM · TPMS) · 무드램프 · 멀티펑션 스위치 · 파워 시트 · 앞 · 뒤 시트 열선 · 통풍 · 무선 충전 · 실내 전력 제어</p></div></div>
   </div></details>
 </div></section>
 </main>
 
+<section class="block" data-rv hidden><div class="wrap">
+  <div class="rv-head"><h2>후기</h2><a class="btn small" href="reviews.html">전체 보기 ›</a></div>
+  <div class="rv-grid" data-rv-list data-rv-prod="V2X,N HORIZON" data-rv-max="4"></div>
+</div></section>
 <section class="p-end"><div class="wrap">
   <img src="img/v2x/end.jpg" alt="" loading="lazy" width="1400" height="1167">
-  <h2>지금 주문하실 수 있습니다</h2>
+  <h2>V2X 주문하기</h2>
   <p>입금 순서대로 보내 드리며, 재고가 없으면 제작 후 2~3주 안에 발송합니다.</p>
   <div class="cta" style="justify-content:center"><a class="btn primary" href="price.html">가격 · 구매</a><a class="btn" href="https://open.kakao.com/o/s6SgPQXi" target="_blank" rel="noopener">카카오톡 상담</a></div>
 </div></section>
@@ -465,5 +479,6 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') box.hidden = true; });
 })();
 </script>
+<script src="assets/reviews.js?v=20612cec" defer></script>
 </body>
 </html>
