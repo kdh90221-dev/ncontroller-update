@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090b">
+<title>후기 올리기 · N Controller</title>
+<meta name="description" content="N Controller 후기 올리기.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=bfa87702">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mark" aria-hidden="true"></span>N CONTROLLER</a>
+  <nav class="nav">
+    <a href="v2x.html">V2X · N HORIZON</a>
+    <a href="v2e.html">V2E</a>
+    <a href="reviews.html" data-rv hidden>후기</a>
+    <a href="price.html">가격 · 구매</a>
+    <a href="index.html#contact">문의</a>
+  </nav>
+  <a class="lbtn" href="lounge.html">오너 라운지</a>
+</div></header>
+
+<main>
+<section class="block"><div class="wrap">
+  <h1 style="margin:0 0 6px;font-size:28px">후기 올리기</h1>
+  <form class="up" id="upForm" novalidate>
+    <label class="f" for="upCode">구매 코드</label>
+    <input type="text" id="upCode" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <label class="f" for="upNick">닉네임</label>
+    <input type="text" id="upNick" maxlength="12" autocomplete="nickname">
+    <label class="f">제품</label>
+    <div class="chips" id="upProd">
+      <button type="button" aria-pressed="false" data-p="V2X">V2X</button>
+      <button type="button" aria-pressed="false" data-p="N HORIZON">N HORIZON</button>
+      <button type="button" aria-pressed="false" data-p="V2E">V2E</button>
+      <button type="button" aria-pressed="false" data-p="v1">v1</button>
+    </div>
+    <label class="f">사진 <span style="color:var(--dim);font-weight:400">5장까지</span></label>
+    <label class="btn pick">사진 고르기<input type="file" id="upPhotos" accept="image/*" multiple hidden></label>
+    <div class="pics" id="upPics"></div>
+    <label class="f">영상 <span style="color:var(--dim);font-weight:400">1분까지 · 1개</span></label>
+    <label class="btn pick">영상 고르기<input type="file" id="upVideo" accept="video/*" hidden></label>
+    <div class="fl" id="upVinfo"></div>
+    <label class="f" for="upText">후기</label>
+    <textarea id="upText" maxlength="500"></textarea>
+    <div class="fl" id="upCount">0 / 500</div>
+    <label class="agree"><input type="checkbox" id="upAgree"> 사이트에 공개되는 것에 동의합니다</label>
+    <div class="cta"><button class="btn primary" type="submit" id="upGo">올리기</button></div>
+    <div class="bar" id="upBar" hidden><i></i></div>
+    <div class="msg" id="upMsg" role="status"></div>
+  </form>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <p style="font-size:13px;line-height:1.8">대표 김동현 · 이메일 <a href="mailto:kdh3486@naver.com">kdh3486@naver.com</a> · 카카오톡 상담 <a href="https://open.kakao.com/o/s6SgPQXi" target="_blank" rel="noopener">오픈채팅</a></p>
+  <p>N Controller · ncontroller.kr</p>
+  <p>아반떼 N · 벨로스터 N · 코나 N · G70 · 스팅어는 현대자동차 · 기아의 상표입니다. N Controller는 현대자동차 · 기아와 관계없는 애프터마켓 제품입니다.</p>
+</div></footer>
+<script src="assets/upload.js?v=9b516fec"></script>
+<script src="assets/reviews.js?v=20612cec" defer></script>
+</body>
+</html>
