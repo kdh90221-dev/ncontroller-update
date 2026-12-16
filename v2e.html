@@ -11,22 +11,20 @@
 <meta property="og:description" content="배기 밸브를 0~100% 원하는 만큼 조절하는 배기 전용 컨트롤러. 아반떼 N · 벨로스터 N · 코나 N, G70 · 스팅어 등 가변 배기 차량. 실시간 밸브 각도 · 안드로이드 앱 · 아이폰 웹.">
 <meta property="og:image" content="https://ncontroller.kr/img/v2e/hero.jpg">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css?v=99b293b2">
+<link rel="stylesheet" href="assets/site.css?v=bfa87702">
 <link rel="stylesheet" href="assets/promo2.css?v=e4b38f30">
 </head>
 <body class="promo">
 <header class="top"><div class="wrap">
   <a class="logo" href="index.html"><span class="mark" aria-hidden="true"></span>N CONTROLLER</a>
   <nav class="nav">
-    <a href="index.html#products">제품</a>
-    <a href="v2e.html">V2E</a>
     <a href="v2x.html">V2X · N HORIZON</a>
-    <a href="theme.html">테마</a>
+    <a href="v2e.html" class="on" aria-current="page">V2E</a>
+    <a href="reviews.html" data-rv hidden>후기</a>
     <a href="price.html">가격 · 구매</a>
-    <a href="index.html#download">다운로드</a>
-    <a href="index.html#manual">설명서</a>
     <a href="index.html#contact">문의</a>
   </nav>
+  <a class="lbtn" href="lounge.html">오너 라운지</a>
 </div></header>
 
 <section class="p-hero"><div class="wrap">
@@ -143,7 +141,7 @@
 <section class="block p-sec" id="faq"><div class="wrap">
   <div class="head"><div class="kicker">자주 묻는 질문</div><h2>자주 묻는 질문</h2></div>
   <div class="vx-faq">
-    <details><summary>언제 출시되나요?</summary><p>출시 일정은 <a href="index.html#notes">업데이트 내역</a>과 카카오톡 상담으로 알려 드립니다.</p></details>
+    <details><summary>언제 출시되나요?</summary><p>출시 일정은 카카오톡 상담으로 알려 드립니다.</p></details>
     <details><summary>우리 차도 되나요?</summary><p>N 차량뿐 아니라 G70 · 스팅어처럼 가변 배기 밸브가 있는 차량이면 쓰실 수 있습니다. 차종을 알려 주시면 확인해 드립니다.</p></details>
     <details><summary>직접 달 수 있나요?</summary><p>차종별 장착 설명서를 함께 안내해 드립니다. 직접 오시면 설치도 해 드립니다(설치비 별도).</p></details>
     <details><summary>비상시 배기 기능을 잠그려면 어떻게 하나요?</summary><p>앱이나 버튼으로 「잠금」을 켜면, 밸브와 LED가 미리 정해 둔 상태로 고정됩니다. 잠긴 동안에는 버튼을 눌러도 모드가 바뀌지 않고, 시동을 껐다 켜도 직접 풀 때까지 그대로입니다. 밸브를 순정 기준으로 정해 두면 잠긴 상태에서 RPM을 올려도 밸브가 순정처럼 움직여, 고장 난 것처럼 보이지 않습니다.</p></details>
@@ -154,6 +152,10 @@
 </div></section>
 </main>
 
+<section class="block" data-rv hidden><div class="wrap">
+  <div class="rv-head"><h2>후기</h2><a class="btn small" href="reviews.html">전체 보기 ›</a></div>
+  <div class="rv-grid" data-rv-list data-rv-prod="V2E" data-rv-max="4"></div>
+</div></section>
 <section class="p-end"><div class="wrap">
   <h2>출시 소식을 먼저 알려 드립니다</h2>
   <p>화면과 그림은 출시 전 예상도이며, 출시 때 바뀔 수 있습니다.</p>
@@ -204,5 +206,6 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') box.hidden = true; });
 })();
 </script>
+<script src="assets/reviews.js?v=20612cec" defer></script>
 </body>
 </html>
