@@ -8,8 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <title>주문서 · N Controller</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css?v=bfa87702">
-<link rel="stylesheet" href="assets/shop.css?v=db80377a">
+<link rel="stylesheet" href="assets/site.css?v=98dd501e">
+<link rel="stylesheet" href="assets/shop.css?v=df41800a">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -20,6 +20,7 @@
 </main>
 <footer><div class="wrap">
   <p style="font-size:13px;line-height:1.8">대표 김동현 · 이메일 <a href="mailto:kdh3486@naver.com">kdh3486@naver.com</a> · 카카오톡 상담 <a href="https://open.kakao.com/o/s6SgPQXi" target="_blank" rel="noopener">오픈채팅</a></p>
+  <p><a class="pv-link" href="privacy.html">개인정보 처리방침</a></p>
   <p>N Controller · ncontroller.kr</p>
 </div></footer>
 <script src="assets/shop.js?v=f4883d74"></script>
@@ -102,8 +103,8 @@
       (o.price_kind === 'v1 이벤트' ? '<br>이벤트 가격은 닉네임 하나당 한 대까지 적용됩니다.' : '') + '</p></div>' +
       '<label class="check"><input type="checkbox" id="agree"><span>주문 내용을 확인했으며 개인정보 수집에 동의합니다 (필수)</span></label>' +
       '<details><summary>수집 항목과 보관 기간 보기</summary>' +
-      '<p>이름 · 연락처 · 주소 · 입금자명 · 차종 · 변속기를 주문 처리 · 배송 · A/S 안내에만 씁니다. ' +
-      '거래 기록은 관련 법에서 정한 기간 동안 보관한 뒤 지웁니다.</p></details>' +
+      '<p>이름 · 연락처 · 주소 · 입금자명 · 차종을 주문 처리 · 배송 · A/S 에만 씁니다. 거래 기록은 5년 보관한 뒤 지웁니다.</p>' +
+      '<p><a class="pv-all" href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전체 보기</a></p></details>' +
       '<p class="msg" id="msg"></p>' +
       '<button type="button" class="go" id="go">주문하기</button>' +
       '<p class="hint center">' + ONE + '</p>';
@@ -172,5 +173,6 @@
   }, function () { stop('주문서를 불러오지 못했습니다', '잠시 뒤 다시 열어 주세요.'); });
 })();
 </script>
+<script src="assets/visit.js?v=92d511ff" defer></script>
 </body>
 </html>
