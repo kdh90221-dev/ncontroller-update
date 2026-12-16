@@ -76,6 +76,7 @@
       }));
     });
     return Promise.all(jobs).then(function () {
+      document.body.classList.remove('nc-wait');   /* ★12-16 오너 라운지 — 풀리기 전엔 탭 줄을 숨김 */
       images();
       document.dispatchEvent(new Event('nc-unlocked'));
       if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
@@ -174,17 +175,25 @@
 
   function card() {
     var d = document.createElement('div'); d.className = 'nc-lockcard';
-    d.innerHTML = '<h3>구매자 전용</h3><p></p>' +
-      '<form><input autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="구매자 코드" aria-label="구매자 코드">' +
-      '<button class="btn primary" type="submit">확인</button></form><div class="err" role="alert"></div>';
-    d.querySelector('p').textContent = document.body.getAttribute('data-lock-msg') || '다운로드 · 설치 방법 · 설명서는 구매하신 분만 볼 수 있습니다. 구매자 단톡방에서 받은 코드를 넣어 주세요.';   /* ★12-13 테마 쪽은 쪽 글을 따로 */
+    /* ★12-16 쪽마다 글을 따로 — data-lock-title · data-lock-msg(빈 값이면 줄 없음) · data-lock-btn · data-lock-ph · data-lock-err (오너 라운지) */
+    var B = document.body, at = function (k, d) { var v = B.getAttribute(k); return v == null ? d : v; };
+    var ph = at('data-lock-ph', '구매자 코드');
+    d.innerHTML = '<h3></h3><p></p>' +
+      '<form><input autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn primary" type="submit"></button></form><div class="err" role="alert"></div>';
+    var ttl = at('data-lock-title', '구매자 전용');
+    if (ttl) d.querySelector('h3').textContent = ttl; else d.querySelector('h3').remove();
+    d.querySelector('input').setAttribute('placeholder', ph); d.querySelector('input').setAttribute('aria-label', ph);
+    d.querySelector('button').textContent = at('data-lock-btn', '확인');
+    var msg = at('data-lock-msg', '다운로드 · 설치 방법 · 설명서는 구매하신 분만 볼 수 있습니다. 구매자 단톡방에서 받은 코드를 넣어 주세요.');   /* ★12-13 테마 쪽은 쪽 글을 따로 */
+    if (msg) d.querySelector('p').textContent = msg; else d.querySelector('p').remove();
+    var BAD = at('data-lock-err', '코드가 맞지 않습니다. 단톡방의 코드를 다시 확인해 주세요.');
     var f = d.querySelector('form'), inp = d.querySelector('input'), err = d.querySelector('.err');
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var c = inp.value; if (!norm(c)) { err.textContent = '코드를 넣어 주세요.'; return; }
+      var c = inp.value; if (!norm(c)) { err.textContent = ph + '를 넣어 주세요.'; return; }
       err.textContent = '확인 중…';
       tryCode(c).then(function (k) { KEY = k; save(c); return unlockAll(); })
-        .catch(function () { err.textContent = '코드가 맞지 않습니다. 단톡방의 코드를 다시 확인해 주세요.'; });
+        .catch(function () { err.textContent = BAD; });
     });
     return d;
   }
