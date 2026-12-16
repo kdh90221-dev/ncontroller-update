@@ -72,3 +72,6 @@
 .shop .olist .sub2 { font-size: 13px; color: var(--sub); }
 .shop .back { background: none; border: 0; color: var(--blue); font: inherit; font-size: 15px; padding: 0; margin: 0 0 12px; cursor: pointer; min-height: 44px; }
 .shop button.sub-go { background: none; font: inherit; color: var(--text); cursor: pointer; }
+
+/* ★12-17 동의 칸 — 개인정보 처리방침 전체 보기 */
+.shop details .pv-all { color: var(--text); font-weight: 700; text-decoration: underline; }
