@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>주문 조회 · N Controller</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css?v=99b293b2">
+<link rel="stylesheet" href="assets/site.css?v=bfa87702">
 <link rel="stylesheet" href="assets/shop.css?v=db80377a">
 </head>
 <body>
@@ -46,7 +46,7 @@
       S.orderHead(o) + S.trackBox(o) + (o.state === '접수' ? S.payBox(o) : '') +
       ((o.state === '출고' || o.state === '배송' || o.state === '완료')
         ? '<div class="box"><h2>받은 뒤</h2><p class="hint" style="margin:0">설치 설명서를 보고 장착해 주세요.<br>' +
-          '<a href="index.html#manual">설치 설명서</a> · <a href="index.html#download">앱 · 프로그램 다운로드</a></p></div>' : '') +
+          '<a href="lounge.html#manual">설치 설명서</a> · <a href="lounge.html#download">앱 · 프로그램 다운로드</a></p></div>' : '') +
       S.afterBox();
     var bk = document.getElementById('back');
     if (bk) bk.onclick = function () { list(LIST); };
