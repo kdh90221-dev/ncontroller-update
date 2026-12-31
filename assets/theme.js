@@ -286,7 +286,7 @@
     var ed = await edStart(); if (!ed) return false;
     var r = null;
     try { r = await ed.read(u8); } catch (e) { r = null; }
-    if (!r) { msg('테마 파일이 아닙니다', 'theme.json · img 폴더를 zip 으로 묶은 뒤 이름 끝을 .nctheme 로 바꿔 주세요.'); return false; }
+    if (!r) { msg('테마 파일이 아닙니다', 'theme.json · img 폴더를 zip으로 묶은 뒤 이름 끝을 .nctheme로 바꿔 주세요.'); return false; }
     if (!r.ok) { msg('고칠 곳 ' + r.errors + '개', r.text, { copy: r.text }); return false; }
     var err = await ed.apply(r.pk);
     if (err) { msg('적용하지 못했습니다', err); return false; }
