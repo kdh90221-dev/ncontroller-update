@@ -137,7 +137,7 @@
       if (ok) { navigator.share({ files: [file] }).catch(function () {}); return; }
     }
     /* 아이폰인데 공유 창이 없는 브라우저 — 받기가 안 될 수 있어 사파리 안내도 같이 */
-    if (ios && !navigator.share) setTimeout(function () { alertBox('파일이 받아지지 않으면 사파리에서 ncontroller.kr 을 열어 다운로드해 주세요.'); }, 600);
+    if (ios && !navigator.share) setTimeout(function () { alertBox('파일이 받아지지 않으면 사파리에서 ncontroller.kr을 열어 다운로드해 주세요.'); }, 600);
     var u = URL.createObjectURL(file || new Blob([bin], { type: type }));
     var t = document.createElement('a'); t.href = u; t.download = name; document.body.appendChild(t); t.click(); t.remove();
     setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
