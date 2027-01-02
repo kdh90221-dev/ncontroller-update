@@ -1,7 +1,7 @@
 /*
  * 오너 라운지 (2026-12-16 사이트 개편) — 공지 · 다운로드 · 설치 방법 · 설명서 · 업데이트 내역 (테마는 theme.html).
  *   탭 내용은 빌더가 구매자 코드로 잠가 올린다(lock.js 가 풀고 「nc-unlocked」). 풀린 뒤 탭 · 다운로드 · 내역 · 공지를 건다.
- *   주소 #notice · #download · #install · #manual · #notes 와 옛 칸(#dl-v1 · #dl-v2 · #install-v1 · #install-v2x)은 그 탭으로.
+ *   주소 #notice · #download · #install · #manual · #notes 와 옛 칸(#dl-v1 · #dl-v2 · #dl-rc · #install-v1 · #install-v2x)은 그 탭으로.
  */
 (function () {
   'use strict';
@@ -10,7 +10,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var KEYS = ['notice', 'download', 'install', 'manual', 'notes'];
-  var INNER = { 'dl-v1': 'download', 'dl-v2': 'download', 'install-v1': 'manual', 'install-v2x': 'manual' };
+  var INNER = { 'dl-v1': 'download', 'dl-v2': 'download', 'dl-rc': 'download', 'install-v1': 'manual', 'install-v2x': 'manual', 'install-v2e': 'manual' };
 
   function tab(k, scrollTo) {
     if (KEYS.indexOf(k) < 0) return;
