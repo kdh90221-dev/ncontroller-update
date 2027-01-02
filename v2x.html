@@ -14,6 +14,13 @@
 <link rel="stylesheet" href="assets/site.css?v=98dd501e">
 <link rel="stylesheet" href="assets/promo2.css?v=e4b38f30">
 <style>
+.hzs{display:flex;flex-direction:column;gap:12px}.hzs .panel{display:none}.hzs .panel.on{display:block}.hzs .sc{border-radius:14px;overflow:hidden;border:1px solid var(--line)}.hzs img{width:100%;height:auto;display:block}.hzs .tabs{margin:0;justify-content:center;flex-wrap:wrap;overflow:visible;gap:8px}
+.hzh{font-size:18px;margin:26px 0 12px}
+.hzp{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hzp figure{margin:0;position:relative}.hzp .w{grid-column:1/-1}.hzp img{width:100%;height:100%;object-fit:cover;display:block;border-radius:12px;border:1px solid var(--line);max-height:420px}
+.rcx{display:grid;grid-template-columns:1fr 1.25fr;gap:28px;align-items:start;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}.rcx h3{font-size:21px;margin:10px 0 0}.rcx .t{display:flex;flex-direction:column;gap:11px;align-items:flex-start}
+.rcx .gh{display:block;font-size:15px;margin-bottom:6px}.rcx dl{margin:0;display:grid;grid-template-columns:54px 1fr}.rcx dt,.rcx dd{margin:0;padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.6}.rcx dt{color:var(--blue2);font-weight:700}.rcx dd{color:var(--sub)}.rcx .gn{font-size:12.5px;color:var(--dim);margin:8px 0 0;line-height:1.5}
+@media(max-width:560px){.hzs .tabs{gap:5px}.hzs .tabs button{font-size:13px;padding:8px 10px}.hzp{grid-template-columns:1fr}}
+@media(max-width:720px){.rcx{grid-template-columns:1fr;padding:18px;gap:18px}}
 #cluster .vx-pane{display:flex;flex-direction:column;gap:18px;align-items:stretch}
 #cluster .vx-pane>.txt{order:-1;flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:10px 28px}
 #cluster .vx-pane>.txt .vx-p{flex:1 1 420px;max-width:600px}
@@ -257,7 +264,7 @@
       <div class="p-wides"><figure class="p-wide ai"><img src="img/v2x/072.jpg" alt="AI로 만든 계기판 테마" loading="lazy" width="1400" height="728"></figure></div>
       <div class="txt">
         <p class="vx-p">원하는 계기판을 말로 설명하면 AI가 테마 파일을 만들어 줍니다. 앱에서 불러오면 바로 적용되고, 언제든 기본으로 되돌릴 수 있습니다. 다른 오너들이 꾸민 테마와 배경화면도 받아 바로 써 보세요.</p>
-        <p class="vx-li"><a href="manual/theme.html">테마 만드는 방법 보기</a> · <a href="theme.html">테마 나눔 보기</a></p>
+        <p class="vx-li"><a href="manual/v2-app.html#theme">테마 만드는 방법 보기</a> · <a href="theme.html">테마 나눔 보기</a></p>
       </div>
     </div></div>
   </div>
@@ -285,6 +292,23 @@
 <section class="block p-sec" id="lap"><div class="wrap">
   <div class="head"><div class="kicker">랩타이머 · 계측</div><h2>서킷 랩부터 0→100까지</h2><p>핸들에 있는 순정 랩 버튼으로 재고, 베스트 랩과 바로 비교합니다. 0→100, 100→0은 물론 원하는 구간도 0.01초 단위로 재고, 지난 최고 기록보다 빠른지 달리는 중에 바로 보여 줍니다.</p></div>
   <div class="p-wides"><figure class="p-wide"><img src="img/v2x/046.jpg" alt="랩타이머 화면" loading="lazy" width="1400" height="630"></figure></div>
+  <div class="rcx" id="racechrono">
+    <div class="t"><span class="vx-badge first">새 기능</span><h3>레이스크로노 연동</h3>
+      <p class="vx-p">레이스크로노에서 랩타임과 차량 값을 함께 기록합니다. 어느 코너에서 브레이크를 얼마나 밟았는지, 그때 부스트와 타이어 온도가 얼마였는지까지 남습니다.</p>
+      <p class="vx-li"><b>OBD 장치 없이</b> — V2X가 블루투스로 바로 보냅니다</p>
+      <p class="vx-li"><b>차량 값 50여 가지</b> — N Controller와 동시에 써도 됩니다</p>
+      <p class="vx-li"><b>준비물</b> — 레이스크로노 Pro</p>
+      <p style="margin:4px 0 0"><a class="btn small" href="manual/v2-app.html#racechrono">연결 방법 ›</a></p>
+    </div>
+    <div class="g"><b class="gh">함께 기록되는 값</b><dl>
+      <dt>주행</dt><dd>속도 · RPM · 기어 · 액셀 · 스로틀 · 브레이크 압력 · 핸들 각도 · 핸들 토크 · 좌우 G · 앞뒤 G · 요레이트 · 바퀴 속도 4개</dd>
+      <dt>엔진</dt><dd>토크 · 마력 · 부스트 · 엔진 부하 · 공연비 · 웨이스트게이트 · 연료 레일 압력 · 배기 밸브 닫힘</dd>
+      <dt>온도</dt><dd>배기온 · 냉각수온 · 오일온 · 흡기온 · 외기온 · 변속기온 · 클러치온</dd>
+      <dt>타이어</dt><dd>온도 4개 · 공기압 4개</dd>
+      <dt>작동</dt><dd>ABS · TCS · E-LSD 토크 · NGS · 레브 매칭 · 브레이크 밟음 · 주차 브레이크 · 드라이브 모드</dd>
+      <dt>그 밖</dt><dd>연료 · 배터리 전압 · 도로 경사 · 클러치 페달</dd></dl>
+      <p class="gn">변속기온 · 클러치온 · 도로 경사는 DCT, 클러치 페달 · 레브 매칭은 수동에서 나옵니다.</p></div>
+  </div>
 </div></section>
 
 <section class="block p-sec" id="diag"><div class="wrap">
@@ -369,21 +393,33 @@
 </div></section>
 
 <section class="block p-sec" id="horizon"><div class="wrap">
-  <div class="head"><div class="kicker">N HORIZON · V2X 전용 디스플레이</div><h2>고개를 숙이지 않아도 보이는 자리</h2><p>앞유리 아래에 다는 6.9인치 디스플레이입니다.</p></div>
-  <div class="vx-slide" id="hz-slide">
-    <figure><img src="img/v2x/067.jpg" alt="N HORIZON 실제 장착 사진" loading="lazy" width="1400" height="662"></figure>
-    <figure><img src="img/v2x/068.jpg" alt="운전석에서 본 N HORIZON" loading="lazy" width="1000" height="380"></figure>
-    <figure><img src="img/v2x/061.jpg" alt="N HORIZON 디스플레이" loading="lazy" width="1400" height="875"></figure>
-    <figure><img src="img/v2x/063.jpg" alt="N HORIZON 거치대 각도 조절" loading="lazy" width="1400" height="875"></figure>
+  <div class="head"><div class="kicker">N HORIZON · V2X 전용 디스플레이</div><h2>고개를 숙이지 않아도 보이는 자리</h2><p>계기판 위, 도로 바로 아래에 다는 6.9인치 화면입니다. 시동을 걸면 저절로 켜지고, 폰이 없어도 그대로 나옵니다.</p></div>
+  <div class="vx-tabbox hzs"><div class="sc"><div class="panel on"><img src="img/v2x/hz_s1.jpg" alt="N HORIZON 기본 화면" width="1120" height="335"></div><div class="panel"><img src="img/v2x/hz_s2.jpg" alt="N HORIZON 경로안내 화면" width="1120" height="335"></div><div class="panel"><img src="img/v2x/hz_s3.jpg" alt="N HORIZON 서킷 화면" width="1120" height="335"></div><div class="panel"><img src="img/v2x/hz_s4.jpg" alt="N HORIZON 와인딩 화면" width="1120" height="335"></div><div class="panel"><img src="img/v2x/hz_s5.jpg" alt="N HORIZON 주차 센서" width="1120" height="335"></div><div class="panel"><img src="img/v2x/hz_s6.jpg" alt="N HORIZON 안전벨트 알림" width="1120" height="335"></div></div><div class="tabs" role="tablist"><button role="tab" aria-selected="true">기본</button><button role="tab" aria-selected="false">경로안내</button><button role="tab" aria-selected="false">서킷</button><button role="tab" aria-selected="false">와인딩</button><button role="tab" aria-selected="false">주차</button><button role="tab" aria-selected="false">알림</button></div></div>
+  <h3 class="hzh">달리는 동안</h3>
+  <div class="vx-lis">
+    <p class="vx-li"><b>드라이브 모드마다 다른 화면</b> — 최대 6장을 만들어 두면, 모드를 바꿀 때 화면도 같이 바뀝니다</p>
+    <p class="vx-li"><b>필요할 때만 뜨는 알림</b> — 문 열림 · 안전벨트 · 공기압 · 연료 · 주차 센서 · 앞차 출발을 가운데에 띄웁니다</p>
+    <p class="vx-li"><b>후측방 경고</b> — 옆에 차가 있으면 그쪽 가장자리가 빨갛게 켜집니다</p>
+    <p class="vx-li"><b>순정 내비 안내</b> — 안내가 시작되면 저절로 나오고, 끝나면 사라집니다</p>
+    <p class="vx-li"><b>배기 모드</b> — 버튼을 누르면 바뀌는 모드와 밸브 상태가 바로 보입니다</p>
+    <p class="vx-li"><b>밝기 자동</b> — 낮과 밤에 맞추고, 밤에는 계기판 밝기를 따라갑니다</p>
   </div>
-  <div class="vx-slide-l"><span>실제 장착 사진 · 넘겨 보기</span><span class="vx-dots" id="hz-dots"></span></div>
-  <div class="vx-cells">
-    <div><b>시선 바로 아래</b><span>계기판 위, 도로 바로 아래</span></div>
-    <div><b>대시보드에 구멍 없이</b><span>앞유리에 붙이는 거치대</span></div>
-    <div><b>케이블 한 줄</b><span>USB-C 하나로 전원 · 화면</span></div>
-    <div><b>밝기 자동</b><span>낮과 밤에 맞춰 조절</span></div>
+  <h3 class="hzh">내 화면으로</h3>
+  <div class="vx-lis">
+    <p class="vx-li"><b>위젯 30여 가지</b> — 원하는 자리에 원하는 크기로 놓습니다</p>
+    <p class="vx-li"><b>폰으로 바로 편집</b> — 폰에서 옮기는 대로 N HORIZON에 바로 보입니다</p>
+    <p class="vx-li"><b>테마 · 배경 사진</b> — 완성된 화면을 한 번에 넣거나, 내 사진을 배경으로 씁니다</p>
+    <p class="vx-li"><b>시작 영상</b> — 시동 걸 때 나오는 영상의 문구와 색을 바꾸거나 내 영상을 넣습니다</p>
   </div>
-  <p class="vx-p" style="margin-top:14px">거치대 각도를 조절해 눈높이에 맞춥니다.</p>
+  <h3 class="hzh">장착</h3>
+  <div class="hzp"><figure class=""><img src="img/v2x/067.jpg" alt="운전석에서 본 N HORIZON" loading="lazy"></figure><figure class=""><img src="img/v2x/068.jpg" alt="가까이에서 본 N HORIZON" loading="lazy"></figure></div>
+  <div class="vx-cells" style="margin-top:12px">
+    <div><b>대시보드 그대로</b><span>앞유리에 붙이는 거치대라 구멍이나 자국이 남지 않습니다</span></div>
+    <div><b>눈높이에 맞게</b><span>기울기와 앞뒤 위치를 조절합니다. 렌치도 같이 드립니다</span></div>
+    <div><b>케이블 한 줄</b><span>V2X와 USB-C 하나로 연결합니다</span></div>
+    <div><b>낮에도 또렷하게</b><span>위 차양이 햇빛을 가리고, 반사를 줄인 화면입니다</span></div>
+  </div>
+  <p style="margin:14px 0 0"><a class="btn small" href="manual/v2-app.html#horizon">사용법 ›</a></p>
 </div></section>
 
 <section class="block p-sec" id="overview"><div class="wrap">
@@ -411,6 +447,7 @@
     <details><summary>직접 달 수 있나요?</summary><p>차량 커넥터 사이에 끼우는 잭바이잭 방식이라 배선 작업을 최소로 줄였습니다. <a href="manual/install-v2x.html">장착 설명서</a>를 보며 직접 다실 수 있습니다. 직접 오시면 설치도 해 드립니다(설치비 별도).</p></details>
     <details><summary>비상시 배기 기능을 잠그려면 어떻게 하나요?</summary><p>앱이나 버튼으로 「잠금」을 켜면, 밸브와 LED가 미리 정해 둔 상태로 고정됩니다. 잠긴 동안에는 버튼을 눌러도 모드가 바뀌지 않고, 시동을 껐다 켜도 직접 풀 때까지 그대로입니다. 회전수마다 밸브가 열리는 정도도 따로 정해 둘 수 있어, 잠긴 상태에서 RPM을 올려도 밸브가 그에 맞춰 움직입니다. 그래서 밸브가 고장 난 것처럼 보이지 않습니다.</p></details>
     <details><summary>정비소에서 진단기를 꽂아도 되나요?</summary><p>앱에서 차량 정보 읽기를 「OBD 사용」으로 바꿔 두시면 됩니다. 「버튼 누르고 시동 걸기」를 OBD 사용으로 정해 두면 앱 없이 버튼을 누른 채 시동을 걸어 바꿉니다. 그동안 일부 차량 정보는 나오지 않을 수 있습니다.</p></details>
+    <details><summary>레이스크로노와 연동되나요?</summary><p>네. V2X가 차량 값을 레이스크로노로 바로 보냅니다. OBD 장치를 따로 사지 않아도 되고, 레이스크로노 Pro가 필요합니다. <a href="manual/v2-app.html#racechrono">연결 방법</a></p></details>
     <details><summary>N HORIZON만 살 수 있나요?</summary><p>N HORIZON은 V2X에 연결해서 쓰는 디스플레이라 V2X가 있어야 합니다. V2X를 쓰고 계시면 나중에 따로 더하실 수 있습니다.</p></details>
     <details><summary>아이폰도 되나요?</summary><p>앱 설치 없이 N Controller 웹으로 씁니다. 메뉴는 앱과 같고, 자동 모드 전환 · 홈 화면 위젯 · 자동 연결만 안드로이드에서 됩니다.</p></details>
     <details><summary>업데이트는 어떻게 받나요?</summary><p>새 버전이 나오면 앱에서 알려 드리고, 블루투스로 바로 설치됩니다.</p></details>
